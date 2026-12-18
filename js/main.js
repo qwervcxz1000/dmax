@@ -135,17 +135,23 @@ function render() {
     const invalid = panel.querySelector('input:invalid');
     error.textContent = !invalid?'':invalid.name==='l'?'1～'+maxLevel+'を0.5刻みで入力':'個体値は0～15の整数で入力';
     const r = results[i], base = results[0];
-    const number = k => {
+    const ratio = Math.round(r.a_index/base.a_index*10000)/100;
+    function row(label,k,style='') {
       const diff = r[k]-base[k];
       const tag = diff>0?'up':diff<0?'down':'';
-      return '<span data-stat="'+k+'" class="'+tag+'">'+(diff>0?'▲':diff<0?'▼':'')+r[k]+'</span>';
-    };
-    const ratio = Math.round(r.a_index/base.a_index*10000)/100;
-    panel.querySelector('.results').innerHTML = invalid?'':
-      '<div class="stats">'+['攻','防','HP','CP'].map((n,j)=>'<div>'+n+'：'+number(['a_w','b_w','h_w','cp'][j])+'</div>').join('')+'</div>'+
-      '<div class="power">火力指数：'+number('a_index')+' ('+ratio+'%)</div>'+
-      '耐久指数：'+number('hb_index')+'<br>シールド：'+number('b_index')+
-      '<div class="walls">'+[1,3,5,7,9].map(n=>'<div>壁'+n+'枚：'+number('b_'+n)+'</div>').join('')+'</div>';
+      const marker = diff>0?'▲':diff<0?'▼':'';
+      const value = ['a_w','b_w'].includes(k) ? r[k].toFixed(2) : r[k];
+      return '<div class="result-row '+style+'"><span>'+label+'</span>'+
+        '<span class="mark '+tag+'">'+marker+'</span>'+
+        '<span data-stat="'+k+'" class="'+tag+'">'+value+'</span>'+
+        (k==='a_index'?'<small>('+ratio+'%)</small>':'')+'</div>';
+    }
+    panel.querySelector('.results').innerHTML = invalid?'':[
+      row('攻','a_w'), row('防','b_w'), row('HP','h_w'), row('CP','cp'),
+      row('火力指数','a_index','power'), row('耐久指数','hb_index'),
+      row('シールド','b_index'),
+      ...[1,3,5,7,9].map(n=>row('壁'+n+'枚','b_'+n,n===1?'wall-start':''))
+    ].join('');
   });
 }
 function apply(data) {
