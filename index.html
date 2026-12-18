@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ダイマックス火力計算(仮)</title>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 <style>
 * { box-sizing:border-box }
 body { margin:0; color:#243e54; font:16px/1.5 "ＭＳ Ｐゴシック",sans-serif;
@@ -55,6 +55,8 @@ img { object-fit:contain }
 .result-row [data-stat] { text-align:right }
 .result-row small { text-align:right; font-size:14px }
 .power { background:#dcecf4; font-weight:bold; padding-block:4px; margin:6px 0 }
+.threshold { background:#fff2cd; margin-bottom:5px }
+.threshold [data-stat] { font-weight:bold }
 .wall-start { border-top:1px dotted #93b5c7; padding-top:6px; margin-top:5px }
 @container (max-width:285px) {
   .result-row small { grid-column:1 / 4; line-height:1.3 }
@@ -107,6 +109,7 @@ td::first-line { font-weight:bold }
   section:first-child .result-row > span:first-child { left:calc(-1 * var(--key)); top:0; width:var(--key); height:100%; display:grid; align-items:center; font-size:12px; background:#edf5fa; padding:0 4px 0 0 }
   .result-row .mark { font-size:10px }
   .result-row small { grid-column:1/-1; font-size:12px; line-height:18px }
+  section:first-child .threshold > span:first-child { font-size:11px; padding-right:1px }
   .power { margin:0; background:#dcecf4 }
   .wall-start { margin:0 }
   .result-row [data-stat] { padding-right:2px }
@@ -145,6 +148,7 @@ td::first-line { font-weight:bold }
 <input id="url" readonly hidden aria-label="共有URL">
 <div class="legend">基準との比較　<span class="up">▲ 高い</span>　<span class="down">▼ 低い</span>　同じ値は無印</div>
 <div id="columns"></div>
+<div class="legend">基準超えLv（試験版）　基準用の火力指数を初めて上回るレベルです。Lv1～50を0.5刻みで比較し、同値以下の場合は「未達」と表示します。</div>
 <button id="reset">データリセット</button>
 </div>
 <table class="table table-hover">
@@ -162,7 +166,8 @@ td::first-line { font-weight:bold }
 <tr>
 <td>
 ・更新履歴<br />
-最終更新日時　<time datetime="2026-12-19T04:54:00+09:00">2026年12月19日 04:54（日本時間）</time><br />
+基準超えLvの試験表示を追加<br />
+最終更新日時　<time datetime="2026-12-19T05:52:00+09:00">2026年12月19日 05:52（日本時間）</time><br />
 アグノム・エムリット・ディアルガ・ニャオニクス・パルキア・メルメタル・ユクシー・レジドラゴを追加<br />
 名前検索・条件の共有に対応<br />
 </td>

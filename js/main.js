@@ -131,6 +131,15 @@ function build(title,i) {
   el('columns').append(panel);
   panels.push(panel);
 }
+// 通常の強化範囲で、表示と同じ丸め後の火力指数を比較する。
+function firstAbove(slot, target) {
+  const pokemon = dex.get(slot.no);
+  for (let level=1; level<=50; level+=0.5) {
+    const cpm = levels.get(level);
+    if (cpm && calculate(pokemon, slot, cpm).a_index > target) return level.toFixed(1);
+  }
+  return '未達';
+}
 function render() {
   const results = team.map(s=>calculate(dex.get(s.no),s,levels.get(s.l)));
   panels.forEach((panel,i)=>{
@@ -144,6 +153,7 @@ function render() {
     const invalid = panel.querySelector('input:invalid');
     error.textContent = !invalid?'':invalid.name==='l'?'1～'+maxLevel+'を0.5刻みで入力':'個体値は0～15の整数で入力';
     const r = results[i], base = results[0];
+    const threshold = i===0 || panels[0].querySelector('input:invalid') ? '—' : firstAbove(team[i],base.a_index);
     const ratio = Math.round(r.a_index/base.a_index*10000)/100;
     function row(label,k,style='') {
       const diff = r[k]-base[k];
@@ -157,7 +167,9 @@ function render() {
     }
     panel.querySelector('.results').innerHTML = invalid?'':[
       row('攻','a_w'), row('防','b_w'), row('HP','h_w'), row('CP','cp'),
-      row('火力指数','a_index','power'), row('耐久指数','hb_index'),
+      row('火力指数','a_index','power'),
+      '<div class="result-row threshold"><span>基準超えLv</span><span></span><span data-stat="threshold">'+threshold+'</span></div>',
+      row('耐久指数','hb_index'),
       row('シールド','b_index'),
       ...[1,3,5,7,9].map(n=>row('壁'+n+'枚','b_'+n,n===1?'wall-start':''))
     ].join('');
