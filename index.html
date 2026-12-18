@@ -7,7 +7,6 @@
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js" id="jquery-js"></script>
-	<script src="js/garlic.js" id="jquery-js"></script>
 	<title>ダイマックス火力計算(仮)</title>
 	<style>
 		main > .container {
@@ -99,7 +98,7 @@
 							<div class="col-sm">
 								<h2>基準用</h2>
 								<div class="name-search">
-									<input type="search" data-storage="false" autocomplete="off" aria-label="基準用の名前検索" id="poke3_search">
+									<input type="search" autocomplete="off" aria-label="基準用の名前検索" id="poke3_search">
 									<div aria-live="polite"></div>
 								</div>
 								<select hidden id="poke3" name="poke3"></select>
@@ -151,7 +150,7 @@
 							<div class="col-sm">
 								<h2>ポケモン1</h2>
 								<div class="name-search">
-									<input type="search" data-storage="false" autocomplete="off" aria-label="ポケモン1の名前検索" id="poke1_search">
+									<input type="search" autocomplete="off" aria-label="ポケモン1の名前検索" id="poke1_search">
 									<div aria-live="polite"></div>
 								</div>
 								<select hidden id="poke1" name="poke1"></select>
@@ -203,7 +202,7 @@
 							<div class="col-sm">
 								<h2>ポケモン2</h2>
 								<div class="name-search">
-									<input type="search" data-storage="false" autocomplete="off" aria-label="ポケモン2の名前検索" id="poke2_search">
+									<input type="search" autocomplete="off" aria-label="ポケモン2の名前検索" id="poke2_search">
 									<div aria-live="polite"></div>
 								</div>
 								<select hidden id="poke2" name="poke2"></select>
@@ -254,7 +253,7 @@
 							</div>
 						</div>
 						<div class="row">
-							<p><input type="submit" value="データリセット" class="btn btn-primary"></p>
+							<p><input type="button" id="reset-data" value="データリセット" class="btn btn-primary"></p>
 						</div>
 						<div class="row">
 							<table class="table table-hover">
@@ -406,6 +405,49 @@
 
 					// 保存済みの選択は配列の位置を使うため、新規データは末尾に追加する。
 					let poke_data;
+					function setupStorage(form) {
+						// 従来の保存キーとJSON形式を維持。検索途中の文字列は対象外。
+						const prefix = 'garlic:' + location.hostname + location.pathname + '>form>';
+						const fields = new Map();
+						for (const field of form.querySelectorAll('input[name], select[name]')) {
+							const key = prefix + field.localName + '.' + field.name;
+							fields.set(field, key);
+							try {
+								const value = JSON.parse(localStorage.getItem(key));
+								if (typeof value !== 'string' || !value) continue;
+								if (field.options && !Array.from(field.options).some(o => o.value === value)) continue;
+								if (field.type === 'number' && !Number.isFinite(Number(value))) continue;
+								if (field.name.endsWith('_l') && field.type === 'number' && !cpm[(Number(value)-1)*2]) continue;
+								field.value = value;
+							} catch (error) {
+								// 読み込めない項目は初期値で続行。
+							}
+						}
+						function save(event) {
+							const field = event.target;
+							if (!fields.has(field) || !field.value) return;
+							if (field.type === 'number' && field.name.endsWith('_l') && !cpm[(Number(field.value)-1)*2]) return;
+							try {
+								localStorage.setItem(fields.get(field), JSON.stringify(field.value));
+							} catch (error) {
+								console.warn('入力内容を保存できませんでした', error);
+							}
+						}
+						form.addEventListener('input', save);
+						form.addEventListener('change', save);
+						form.addEventListener('submit', event => event.preventDefault());
+						document.getElementById('reset-data').addEventListener('click', () => {
+							try {
+								for (const key of fields.values()) localStorage.removeItem(key);
+							} catch (error) {
+								console.warn('保存内容を削除できませんでした', error);
+							}
+							form.reset();
+							form.querySelectorAll('select[hidden]').forEach(select => $(select).triggerHandler('change'));
+							pokeCal();
+						});
+					}
+
 					async function initialize() {
 						const form = document.getElementById('damagecacl');
 						const status = document.getElementById('load-status');
@@ -422,7 +464,7 @@
 								});
 							}
 							// 選択肢を作ってから保存値を復元する。
-							$(form).garlic();
+							setupStorage(form);
 							form.querySelectorAll('select[hidden]').forEach(select => $(select).triggerHandler('change'));
 							form.hidden = false;
 							status.hidden = true;
@@ -495,6 +537,9 @@
 					}
 
 					function pokeCal(){
+						for (const level of document.querySelectorAll('#damagecacl input[type="number"][name$="_l"]')) {
+							if (!cpm[(Number(level.value)-1)*2]) return;
+						}
 						poke1 = Number($('#damagecacl [name=poke1]').val());
 						poke2 = Number($('#damagecacl [name=poke2]').val());
 						poke3 = Number($('#damagecacl [name=poke3]').val());
