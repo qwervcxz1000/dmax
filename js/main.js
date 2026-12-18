@@ -125,6 +125,32 @@ function build(title,i) {
         update();
       } else render();
     };
+    if (key==='l') {
+      const row = document.createElement('div');
+      row.className = 'level-row';
+      field.id = 'level-'+i;
+      label.htmlFor = field.id;
+      label.textContent = name+'：';
+      const step = document.createElement('div');
+      step.className = 'level-step';
+      function button(direction) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = direction<0?'−':'＋';
+        b.setAttribute('aria-label', title+'のレベルを0.5'+(direction<0?'下げる':'上げる'));
+        b.onclick = () => {
+          const next = team[i].l + direction*0.5;
+          if (!levels.has(next)) return;
+          field.value = next;
+          field.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        return b;
+      }
+      step.append(button(-1),field,button(1));
+      row.append(label,step);
+      panel.querySelector('.fields').append(row);
+      continue;
+    }
     label.append(name+'：',field);
     panel.querySelector('.fields').append(label);
   }
@@ -144,6 +170,9 @@ function render() {
   const results = team.map(s=>calculate(dex.get(s.no),s,levels.get(s.l)));
   panels.forEach((panel,i)=>{
     const p = dex.get(team[i].no);
+    const [minus,plus] = panel.querySelectorAll('.level-step button');
+    minus.disabled = !levels.has(team[i].l - 0.5);
+    plus.disabled = !levels.has(team[i].l + 0.5);
     const face = panel.querySelector('.portrait');
     if (face.dataset.no!==p.no) {
       face.dataset.no = p.no;

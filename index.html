@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ダイマックス火力計算(仮)</title>
-<script type="module" src="js/main.js?v=6"></script>
+<script type="module" src="js/main.js?v=7"></script>
 <style>
 * { box-sizing:border-box }
 body { margin:0; color:#243e54; font:16px/1.5 "ＭＳ Ｐゴシック",sans-serif;
@@ -121,6 +121,20 @@ td::first-line { font-weight:bold }
   .results { position:relative; z-index:1 }
   .search:focus-within { z-index:5 }
 }
+.level-row { display:grid; grid-template-columns:5.5em minmax(0,1fr); gap:4px; align-items:center }
+.fields .level-row label { display:block }
+.level-step { display:grid; grid-template-columns:1fr 46px 1fr; min-width:0 }
+.level-step button { padding:0; font-size:18px; line-height:1; box-shadow:none; touch-action:manipulation }
+.level-step button:disabled { opacity:.5; cursor:default }
+.fields .level-step input { text-align:center; padding:0; appearance:textfield; border-inline:0 }
+.level-step input::-webkit-inner-spin-button,.level-step input::-webkit-outer-spin-button { appearance:none; margin:0 }
+@media(min-width:768px) and (max-width:991px) {
+  .level-row { grid-template-columns:86.5px minmax(0,1fr); gap:0 }
+}
+@media(max-width:767px) {
+  .level-row { grid-template-columns:minmax(0,1fr); gap:1px }
+  .level-step { grid-template-columns:1fr 42px 1fr }
+}
 </style>
 </head>
 <body>
@@ -166,8 +180,9 @@ td::first-line { font-weight:bold }
 <tr>
 <td>
 ・更新履歴<br />
+レベルを0.5ずつ調整できるボタンを追加<br />
 基準超えLvの試験表示を追加<br />
-最終更新日時　<time datetime="2026-12-19T05:52:00+09:00">2026年12月19日 05:52（日本時間）</time><br />
+最終更新日時　<time datetime="2026-12-19T06:19:00+09:00">2026年12月19日 06:19（日本時間）</time><br />
 アグノム・エムリット・ディアルガ・ニャオニクス・パルキア・メルメタル・ユクシー・レジドラゴを追加<br />
 名前検索・条件の共有に対応<br />
 </td>
