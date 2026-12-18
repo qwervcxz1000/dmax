@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ダイマックス火力計算(仮)</title>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=3"></script>
 <style>
 * { box-sizing:border-box }
 body { margin:0; color:#243e54; font:16px/1.5 "ＭＳ Ｐゴシック",sans-serif;
@@ -23,7 +23,7 @@ button { cursor:pointer; background:#dcecf4; padding:4px 9px; box-shadow:1px 1px
 button:hover,button:focus-visible { background:#fff3c8 }
 :focus-visible { outline:2px solid #367095 }
 #columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:12px -15px 16px }
-section,details,table { background:#fffef8; border:1px solid #436780; box-shadow:4px 4px #aec5cf }
+section,table { background:#fffef8; border:1px solid #436780; box-shadow:4px 4px #aec5cf }
 section { padding:5px 14px 12px; min-width:0 }
 h2 { background:#365b78; color:white; font-size:16px; letter-spacing:.09em; margin:0 -9px 10px; padding:5px 10px }
 section:first-child h2 { background:#275268 }
@@ -45,8 +45,6 @@ img { object-fit:contain }
 .down { color:#a13920 }
 .legend { font-size:14px; margin:6px 0 }
 .bar { margin:8px 0 }
-details { padding:8px 12px; margin:14px 0 }
-summary { cursor:pointer; font-weight:bold }
 table { width:100%; border-collapse:collapse; font-size:14px; overflow-wrap:anywhere; margin-top:18px }
 td { padding:10px; border-top:3px double #93b5c7 }
 td::first-line { font-weight:bold }
@@ -96,10 +94,6 @@ td::first-line { font-weight:bold }
 <input id="url" readonly hidden aria-label="共有URL">
 <div class="legend">基準との比較　<span class="up">▲ 高い</span>　<span class="down">▼ 低い</span>　同じ値は無印</div>
 <div id="columns"></div>
-<details><summary>お気に入り</summary>
-<div class="bar"><input id="title" maxlength="40" placeholder="組み合わせ名" aria-label="組み合わせ名"><button id="save">現在の条件を保存</button></div>
-<div class="bar"><select id="saved" aria-label="保存済みの組み合わせ"></select><button id="load">呼び出す</button><button id="remove">削除</button></div>
-</details>
 <button id="reset">データリセット</button>
 </div>
 <table class="table table-hover">
@@ -118,7 +112,7 @@ td::first-line { font-weight:bold }
 <td>
 ・更新履歴<br />
 マルヤクデ マニューラ追加<br />
-名前検索・条件の共有・お気に入り保存に対応<br />
+名前検索・条件の共有に対応<br />
 </td>
 </tr>
 </tbody>

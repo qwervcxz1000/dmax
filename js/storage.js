@@ -9,7 +9,7 @@ export function write(key, value) {
   catch { return false; }
 }
 export const current = 'dmax.v2.current';
-export const favorites = 'dmax.v2.favorites';
+
 
 export function migrate(defaults) {
   const prefix = 'garlic:' + location.hostname + location.pathname + '>form>';

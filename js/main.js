@@ -1,5 +1,5 @@
 import {calculate, moves} from './calculator.js';
-import {read, write, migrate, current, favorites} from './storage.js';
+import {read, write, migrate, current} from './storage.js';
 
 const el = id => document.getElementById(id);
 const labels = ['基準用','ポケモン1','ポケモン2'];
@@ -187,43 +187,6 @@ function actions() {
     box.select();
     try { await navigator.clipboard.writeText(url); say('共有URLをコピーしました。'); }
     catch { say('表示されたURLをコピーしてください。'); }
-  };
-  const saved = el('saved');
-  const entries = ()=> {
-    const data = read(favorites,[]);
-    return Array.isArray(data)?data.filter(f=>f && typeof f.title==='string' && validTeam(f.team)):[];
-  };
-  function refresh(index=0) {
-    const list = entries();
-    saved.replaceChildren(...list.map((f,i)=>new Option(f.title,i)));
-    saved.disabled = el('load').disabled = el('remove').disabled = !list.length;
-    if (!list.length) saved.add(new Option('保存なし'));
-    saved.selectedIndex = index;
-  }
-  refresh();
-  el('save').onclick = ()=>{
-    const list = entries();
-    const title = el('title').value.trim() || team.map(s=>dex.get(s.no).name).join(' / ');
-    const idx = list.findIndex(f=>f.title===title);
-    if (idx>=0 && !confirm('同じ名前のお気に入りを上書きしますか？')) return;
-    const pos = idx<0?list.length:idx;
-    list[pos] = {title,team};
-    if (!write(favorites,list)) return say('お気に入りを保存できませんでした。');
-    refresh(pos);
-    el('title').value='';
-    say('お気に入りを保存しました。');
-  };
-  el('load').onclick = ()=>{
-    const item = entries()[saved.selectedIndex];
-    if (item) {apply(item.team); update();}
-  };
-  el('remove').onclick = ()=>{
-    const list = entries();
-    if (!confirm('選択したお気に入りを削除しますか？')) return;
-    list.splice(saved.selectedIndex,1);
-    if (!write(favorites,list)) return say('削除できませんでした。');
-    refresh();
-    say('削除しました。');
   };
 }
 async function json(path) {
