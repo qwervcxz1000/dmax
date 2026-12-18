@@ -62,9 +62,18 @@ function search(panel,i) {
   input.onfocus = () => {input.value=''; show();};
   input.oninput = show;
   list.onmousedown = e => e.preventDefault();
-  input.parentElement.onfocusout = e => {
-    if (!input.parentElement.contains(e.relatedTarget)) close();
-  };
+  const box = input.parentElement;
+  box.addEventListener('focusout', e => {
+    if (!box.contains(e.relatedTarget)) close();
+  });
+  // フォーカスが移らない場所をタップした場合も確定済みの名前に戻す。
+  function dismissOutside(e) {
+    if (input.getAttribute('aria-expanded') !== 'true' || box.contains(e.target)) return;
+    if (box.contains(document.activeElement)) document.activeElement.blur();
+    close();
+  }
+  document.addEventListener('pointerdown', dismissOutside, true);
+  document.addEventListener('click', dismissOutside, true);
   input.parentElement.onkeydown = e => {
     if (e.isComposing || e.keyCode===229) return;
     const items = [...list.children];
