@@ -23,9 +23,9 @@
 		.maxlev {
 			background: #e1beff;
 		}
-	.name-search { margin: 0 0 6px; max-width: 18em; }
-		.name-search input { width:100%; padding:4px 6px; }
-		.name-search div { max-height: 12em; overflow:auto; }
+	.name-search { position:relative; margin:0 0 10px; max-width:12em; }
+		.name-search input { box-sizing:border-box; width:100%; padding:1px 5px; }
+		.name-search div { position:absolute; width:100%; z-index:10; background:white; max-height: 12em; overflow:auto; }
 		.name-search button {
 			display:block; width:100%; text-align:left; padding:8px;
 			background:white; color:#164975; border:1px solid #bccbd5;
@@ -51,7 +51,7 @@
 									<input type="search" data-storage="false" autocomplete="off" placeholder="名前で検索（例：かめ）" aria-label="基準用の名前検索" id="poke3_search">
 									<div aria-live="polite"></div>
 								</div>
-								<p><label for="poke3">選択中：</label><select id="poke3" name="poke3"></select></p>
+								<select hidden id="poke3" name="poke3"></select>
 								<p>攻個体値：<input type="number" name="poke3_a" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>防個体値：<input type="number" name="poke3_b" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>HP個体値：<input type="number" name="poke3_h" value="15" maxlength="2" style="width:90px;"> </p>
@@ -103,7 +103,7 @@
 									<input type="search" data-storage="false" autocomplete="off" placeholder="名前で検索（例：かめ）" aria-label="ポケモン1の名前検索" id="poke1_search">
 									<div aria-live="polite"></div>
 								</div>
-								<p><label for="poke1">選択中：</label><select id="poke1" name="poke1"></select></p>
+								<select hidden id="poke1" name="poke1"></select>
 								<p>攻個体値：<input type="number" name="poke1_a" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>防個体値：<input type="number" name="poke1_b" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>HP個体値：<input type="number" name="poke1_h" value="15" maxlength="2" style="width:90px;"> </p>
@@ -155,7 +155,7 @@
 									<input type="search" data-storage="false" autocomplete="off" placeholder="名前で検索（例：かめ）" aria-label="ポケモン2の名前検索" id="poke2_search">
 									<div aria-live="polite"></div>
 								</div>
-								<p><label for="poke2">選択中：</label><select id="poke2" name="poke2"></select></p>
+								<select hidden id="poke2" name="poke2"></select>
 								<p>攻個体値：<input type="number" name="poke2_a" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>防個体値：<input type="number" name="poke2_b" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>HP個体値：<input type="number" name="poke2_h" value="15" maxlength="2" style="width:90px;"> </p>
@@ -465,14 +465,24 @@
 						const input = document.getElementById(id + '_search');
 						const results = input.nextElementSibling;
 						function clearSearch() {
-							input.value = '';
+							input.value = select.selectedOptions[0]?.text || "";
 							results.replaceChildren();
 						}
-						select.addEventListener('change', clearSearch);
+						$(select).on('change', clearSearch);
+						$(clearSearch);
+						window.addEventListener('pageshow', clearSearch);
+						input.parentElement.addEventListener('focusout', event => {
+							if (!input.parentElement.contains(event.relatedTarget)) clearSearch();
+						});
+						results.addEventListener('mousedown', event => event.preventDefault());
+						input.addEventListener('focus', () => {
+							input.value = '';
+							input.dispatchEvent(new Event('input'));
+						});
 						input.addEventListener('input', () => {
 							const query = kana(input.value);
 							results.replaceChildren();
-							if (!query) return;
+							
 							for (const option of select.options) {
 								if (!kana(option.text).includes(query)) continue;
 								const button = document.createElement('button');
@@ -481,7 +491,7 @@
 								button.addEventListener('click', () => {
 									select.value = option.value;
 									select.dispatchEvent(new Event('change', { bubbles:true }));
-									select.focus();
+									input.blur();
 								});
 								results.append(button);
 							}
@@ -490,7 +500,10 @@
 						});
 						input.addEventListener('keydown', event => {
 							if (event.isComposing || event.keyCode === 229) return;
-							if (event.key === 'Escape') clearSearch();
+							if (event.key === 'Escape') {
+								event.preventDefault();
+								input.blur();
+							}
 							if (event.key !== 'Enter') return;
 							event.preventDefault();
 							const buttons = [...results.children];
