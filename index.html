@@ -23,6 +23,14 @@
 		.maxlev {
 			background: #e1beff;
 		}
+	.name-search { margin: 0 0 6px; max-width: 18em; }
+		.name-search input { width:100%; padding:4px 6px; }
+		.name-search div { max-height: 12em; overflow:auto; }
+		.name-search button {
+			display:block; width:100%; text-align:left; padding:8px;
+			background:white; color:#164975; border:1px solid #bccbd5;
+		}
+		.name-search button:hover, .name-search button:focus { background:#e2f2ff; }
 	</style>
 </head>
 <body>
@@ -39,7 +47,11 @@
 						<div class="row">
 							<div class="col-sm">
 								<p>・基準用</p>
-								<p>poke：<select id="poke3" name="poke3"></select> </p>
+								<div class="name-search">
+									<input type="search" data-storage="false" autocomplete="off" placeholder="名前で検索（例：かめ）" aria-label="基準用の名前検索" id="poke3_search">
+									<div aria-live="polite"></div>
+								</div>
+								<p><label for="poke3">選択中：</label><select id="poke3" name="poke3"></select></p>
 								<p>攻個体値：<input type="number" name="poke3_a" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>防個体値：<input type="number" name="poke3_b" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>HP個体値：<input type="number" name="poke3_h" value="15" maxlength="2" style="width:90px;"> </p>
@@ -87,7 +99,11 @@
 							</div>
 							<div class="col-sm">
 								<p>・ポケモン1</p>
-								<p>poke：<select id="poke1" name="poke1"></select> </p>
+								<div class="name-search">
+									<input type="search" data-storage="false" autocomplete="off" placeholder="名前で検索（例：かめ）" aria-label="ポケモン1の名前検索" id="poke1_search">
+									<div aria-live="polite"></div>
+								</div>
+								<p><label for="poke1">選択中：</label><select id="poke1" name="poke1"></select></p>
 								<p>攻個体値：<input type="number" name="poke1_a" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>防個体値：<input type="number" name="poke1_b" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>HP個体値：<input type="number" name="poke1_h" value="15" maxlength="2" style="width:90px;"> </p>
@@ -135,7 +151,11 @@
 							</div>
 							<div class="col-sm">
 								<p>・ポケモン2</p>
-								<p>poke：<select id="poke2" name="poke2"></select> </p>
+								<div class="name-search">
+									<input type="search" data-storage="false" autocomplete="off" placeholder="名前で検索（例：かめ）" aria-label="ポケモン2の名前検索" id="poke2_search">
+									<div aria-live="polite"></div>
+								</div>
+								<p><label for="poke2">選択中：</label><select id="poke2" name="poke2"></select></p>
 								<p>攻個体値：<input type="number" name="poke2_a" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>防個体値：<input type="number" name="poke2_b" value="15" maxlength="2" style="width:90px;"> </p>
 								<p>HP個体値：<input type="number" name="poke2_h" value="15" maxlength="2" style="width:90px;"> </p>
@@ -435,6 +455,52 @@
 						}
 					}
 
+					function kana(text) {
+						return text.normalize('NFKC').trim().replace(/[ぁ-ゖ]/g,
+							c => String.fromCharCode(c.charCodeAt(0) + 96));
+					}
+
+					for (const id of ['poke3', 'poke1', 'poke2']) {
+						const select = document.getElementById(id);
+						const input = document.getElementById(id + '_search');
+						const results = input.nextElementSibling;
+						function clearSearch() {
+							input.value = '';
+							results.replaceChildren();
+						}
+						select.addEventListener('change', clearSearch);
+						input.addEventListener('input', () => {
+							const query = kana(input.value);
+							results.replaceChildren();
+							if (!query) return;
+							for (const option of select.options) {
+								if (!kana(option.text).includes(query)) continue;
+								const button = document.createElement('button');
+								button.type = 'button';
+								button.textContent = option.text;
+								button.addEventListener('click', () => {
+									select.value = option.value;
+									select.dispatchEvent(new Event('change', { bubbles:true }));
+									select.focus();
+								});
+								results.append(button);
+							}
+							results.scrollTop = 0;
+							if (!results.childElementCount) results.textContent = '候補がありません';
+						});
+						input.addEventListener('keydown', event => {
+							if (event.isComposing || event.keyCode === 229) return;
+							if (event.key === 'Escape') clearSearch();
+							if (event.key !== 'Enter') return;
+							event.preventDefault();
+							const buttons = [...results.children];
+							const exact = buttons.find(b => kana(b.textContent) === kana(input.value));
+							if (exact) exact.click();
+							else if (buttons.length === 1) buttons[0].click();
+							else buttons[0]?.focus();
+						});
+					}
+
 					function pokeCal(){
 						poke1 = Number($('#damagecacl [name=poke1]').val());
 						poke2 = Number($('#damagecacl [name=poke2]').val());
@@ -555,7 +621,8 @@
 						}
 					}
 
-					$("#damagecacl").on('click keydown keyup keypress change',function () {
+					$("#damagecacl").on('click keydown keyup keypress change',function (event) {
+						if (event.target.closest('.name-search')) return;
 						pokeCal();
 					});
 			</script>
