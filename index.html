@@ -1,80 +1,78 @@
-<!DOCTYPE html>
-<!--
-
-//-->
+<!doctype html>
 <html lang="ja">
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js" id="jquery-js"></script>
-	<title>ダイマックス火力計算(仮)</title>
-	<style>
-		main > .container {
-			padding: 87px 0 0;
-		}
-		.pokeimg {
-			width: 50px;
-			height: 50px;
-		}
-		.pokeicon {
-			margin-left: 70px;
-		}
-		.maxlev {
-			background: #e1beff;
-		}
-	.name-search { position:relative; margin:0 0 10px; max-width:12em; }
-		.name-search input { box-sizing:border-box; width:100%; padding:1px 5px; }
-		.name-search div { position:absolute; width:100%; z-index:10; background:white; max-height: 12em; overflow:auto; }
-		.name-search button {
-			display:block; width:100%; text-align:left; padding:8px;
-			background:white; color:#164975; border:1px solid #bccbd5;
-		}
-		.name-search button:hover, .name-search button:focus { background:#e2f2ff; }
-		body {
-			color:#243e54;
-			background-color:#edf5f6;
-			background-image:linear-gradient(#dae9ed 1px,transparent 1px),linear-gradient(90deg,#dae9ed 1px,transparent 1px);
-			background-size:16px 16px;
-		}
-		header { background:#dcecf4; border-bottom:3px double #436780; }
-		header .container { display:flex; align-items:center; gap:12px; min-height:60px; padding:0; }
-		h1 { margin:0; font:bold 22px "ＭＳ 明朝","Yu Mincho",serif; text-shadow:2px 2px white; }
-		a { color:#1649a0; text-decoration:underline; }
-		header a { margin-left:auto; font-size:14px; }
-		#damagecacl .col-sm {
-			background:#fffef8; outline:1px solid #436780;
-			box-shadow:4px 4px #aec5cf; margin-bottom:18px;
-		}
-		#damagecacl .col-sm + .col-sm { box-shadow:inset 1px 0 #93b5c7, 4px 4px #aec5cf; }
-		.col-sm h2 {
-			margin:5px -10px 12px; padding:6px 10px; color:white;
-			background:#365b78; font:bold 16px sans-serif; letter-spacing:.1em;
-		}
-		.col-sm:first-child h2 { background:#275268; }
-		.col-sm h2::before { content:"◆"; color:#ffcf89; margin-right:8px; font-size:12px; }
-		.col-sm p { margin-bottom:9px; }
-		input, select { color:#243e54; border:1px solid #7794a7; border-radius:0; }
-		input:focus, select:focus { outline:2px solid #367095; }
-		.pokeicon { margin:12px 0 6px; padding:6px 0 0 70px; border-top:1px dotted #93b5c7; }
-		.pokeicon + p { font-variant-numeric:tabular-nums; }
-		.pokeicon + p + p { background:#dcecf4; padding:4px 0; font-weight:bold; }
-		.btn-primary { border:1px solid #436780; border-radius:0; background:#dcecf4; color:#243e54; box-shadow:2px 2px #aec5cf; }
-		.btn-primary:hover { background:#365b78; }
-		.table { background:#fffef8; color:inherit; outline:1px solid #436780; font-size:14px; }
-		.table td { border-top:3px double #93b5c7; overflow-wrap:anywhere; }
-		.table td::first-line { font-weight:bold; color:#365b78; }
-		@media(max-width:1199px) {
-			#damagecacl > .row:not(:first-child) { margin-inline:0; }
-		}
-		@media(max-width:575px) {
-			main > .container, header .container { padding-inline:16px; }
-			h1 { font-size:16px; }
-			header svg { display:none; }
-		}
-	</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ダイマックス火力計算(仮)</title>
+<script type="module" src="js/main.js"></script>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#243e54; font:16px/1.5 "ＭＳ Ｐゴシック",sans-serif;
+  background:#edf5f6 linear-gradient(#dae9ed 1px,transparent 1px) 0 0/16px 16px;
+  background-image:linear-gradient(#dae9ed 1px,transparent 1px),linear-gradient(90deg,#dae9ed 1px,transparent 1px) }
+header { background:#dcecf4; border-bottom:3px double #436780 }
+.container,main { width:calc(100% - 28px); max-width:1140px; margin:auto }
+nav,.bar,.portrait { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+nav { min-height:60px }
+h1 { margin:0; font:bold 22px "ＭＳ 明朝",serif; text-shadow:2px 2px white }
+a {color:#1649a0}
+nav a { margin-left:auto; font-size:14px }
+main { padding:16px 0 40px }
+button,select,input { color:inherit; font:inherit; border:1px solid #7794a7; border-radius:0; background:white; padding:2px 5px; min-width:0; max-width:100% }
+button { cursor:pointer; background:#dcecf4; padding:4px 9px; box-shadow:1px 1px #93b5c7 }
+button:hover,button:focus-visible { background:#fff3c8 }
+:focus-visible { outline:2px solid #367095 }
+#columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:12px -15px 16px }
+section,details,table { background:#fffef8; border:1px solid #436780; box-shadow:4px 4px #aec5cf }
+section { padding:5px 14px 12px; min-width:0 }
+h2 { background:#365b78; color:white; font-size:16px; letter-spacing:.09em; margin:0 -9px 10px; padding:5px 10px }
+section:first-child h2 { background:#275268 }
+h2::before { content:"◆"; color:#ffcf89; margin-right:8px; font-size:12px }
+.search { position:relative; max-width:12em }
+.search input { width:100% }
+.list { position:absolute; background:white; width:100%; max-height: min(230px,35vh); overflow:auto; z-index:3; box-shadow:2px 3px 5px #243e5444 }
+.list button { display:flex; align-items:center; gap:5px; width:100%; background:white; padding:3px; font-size:15px; box-shadow:none }
+.list button:hover,.list button:focus { background:#fff3c8 }
+label { display:flex; align-items:center; gap:4px; margin-top:8px; flex-wrap:wrap }
+input[type=number] { width:90px }
+input:invalid { background:#ffe6dd; border-color:#99310f }
+.portrait { border-top:1px dotted #93b5c7; margin-top:12px; padding:6px 0; font-weight:bold }
+img { object-fit:contain }
+.stats { font-variant-numeric:tabular-nums }
+.power { background:#dcecf4; font-weight:bold; padding:4px 0; margin:7px 0 }
+.walls { margin-top:8px }
+.up { color:#086342 }
+.down { color:#a13920 }
+.legend { font-size:14px; margin:6px 0 }
+.bar { margin:8px 0 }
+details { padding:8px 12px; margin:14px 0 }
+summary { cursor:pointer; font-weight:bold }
+table { width:100%; border-collapse:collapse; font-size:14px; overflow-wrap:anywhere; margin-top:18px }
+td { padding:10px; border-top:3px double #93b5c7 }
+td::first-line { font-weight:bold }
+#url { width:100% }
+#notice,.error { color:#923314 }
+[hidden] { display:none!important }
+@media(max-width:1199px) { main,.container { max-width:960px } }
+@media(max-width:991px) { main,.container { max-width:720px } }
+@media(max-width:767px) {
+  #columns { margin:10px 0; grid-template-columns:1fr; gap:12px }
+  nav svg { display:none }
+  h1 { font-size:17px }
+  nav a { font-size:12px }
+  button,input,select { min-height:38px }
+  .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 8px }
+  label { display:grid; font-size:14px }
+  label input[type=number],label select { width:100%; font-size:16px }
+  .stats,.walls { display:grid; grid-template-columns:1fr 1fr; gap:3px }
+  .search { max-width:none }
+  .bar { gap:5px }
+  .bar button { font-size:14px }
+}
+</style>
 </head>
 <body>
-	<header class="fixed-top">
+<header class="fixed-top">
 		<nav class="container">
 			<svg width="40" height="35" viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true">
       <path fill="#243e54" d="M3 1h24v18h-9v2h11v6H1v-6h11v-2H3z"/>
@@ -88,584 +86,43 @@
 			<a href="/">勇一工房へ戻る</a>
 		</nav>
 	</header>
-	<main role="main" class="flex-shrink-0">
-		<div class="container">
-			<div class="row">
-				<div class="col-12">
-					<p id="load-status" role="status">ポケモン情報を読み込み中…</p>
-					<form id="damagecacl" hidden>
-						<div class="row">
-							<div class="col-sm">
-								<h2>基準用</h2>
-								<div class="name-search">
-									<input type="search" autocomplete="off" aria-label="基準用の名前検索" id="poke3_search">
-									<div aria-live="polite"></div>
-								</div>
-								<select hidden id="poke3" name="poke3"></select>
-								<p>攻個体値：<input type="number" name="poke3_a" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>防個体値：<input type="number" name="poke3_b" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>HP個体値：<input type="number" name="poke3_h" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>レベル　：<input type="number" name="poke3_l" value="50" maxlength="4" style="width:90px;" step="0.5"> </p>
-								<p>
-									攻撃倍率： 
-									<select id="poke3_week" name="poke3_week">
-									<option value="4">二重弱点</option>
-									<option value="3" selected>弱点</option>
-									<option value="0">等倍</option>
-									<option value="1">耐性</option>
-									<option value="2">2重耐性</option>
-									<option value="5">3重耐性</option>
-									</select>
-								</p>
-								<p>
-									防御倍率： 
-									<select id="poke1_week" name="poke3_resist">
-									<option value="2">二重弱点</option>
-									<option value="1">弱点</option>
-									<option value="0" selected>等倍</option>
-									<option value="3">耐性</option>
-									<option value="4">2重耐性</option>
-									<option value="6">3重耐性</option>
-									</select>
-								</p>
-								<p>
-									技威力： 
-									<select id="poke3_a_l" name="poke3_a_l">
-									<option value="250">250 通常Lv1</option>
-									<option value="300">300 通常Lv2</option>
-									<option value="350">350 通常Lv3</option>
-									<option value="450" class="maxlev">450 通常Lv4</option>
-									<option value="350">350 キョLv1</option>
-									<option value="400">400 キョLv2</option>
-									<option value="450" selected>450 キョLv3</option>
-									<option value="550" class="maxlev">550 キョLv4</option>
-									</select>
-								</p>
-								<div class="pokeicon"><span id="poke3_img"></span></div>
-								<p>攻：<span id="poke3_a_w"></span><br />防：<span id="poke3_b_w"></span><br />HP：<span id="poke3_h_w"></span><br />CP：<span id="poke3_cp"></span></p>
-								<p>火力指数：<span id="poke3_a_index"></span> (<span id="poke3_a_index_per">100%</span>)</p>
-								<p>耐久指数：<span id="poke3_hb_index"></span><br />シールド：<span id="poke3_b_index"></span></p>
-								<p>壁1枚　：<span id="poke3_b_1"></span><br />壁3枚　：<span id="poke3_b_3"></span><br />壁5枚　：<span id="poke3_b_5"></span><br />壁7枚　：<span id="poke3_b_7"></span><br />壁9枚　：<span id="poke3_b_9"></span><br /></p>
-							</div>
-							<div class="col-sm">
-								<h2>ポケモン1</h2>
-								<div class="name-search">
-									<input type="search" autocomplete="off" aria-label="ポケモン1の名前検索" id="poke1_search">
-									<div aria-live="polite"></div>
-								</div>
-								<select hidden id="poke1" name="poke1"></select>
-								<p>攻個体値：<input type="number" name="poke1_a" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>防個体値：<input type="number" name="poke1_b" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>HP個体値：<input type="number" name="poke1_h" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>レベル　：<input type="number" name="poke1_l" value="50" maxlength="4" style="width:90px;" step="0.5"> </p>
-								<p>
-									攻撃倍率： 
-									<select id="poke1_week" name="poke1_week">
-									<option value="4">二重弱点</option>
-									<option value="3" selected>弱点</option>
-									<option value="0">等倍</option>
-									<option value="1">耐性</option>
-									<option value="2">2重耐性</option>
-									<option value="5">3重耐性</option>
-									</select>
-								</p>
-								<p>
-									防御倍率： 
-									<select id="poke1_" name="poke1_resist">
-									<option value="2">二重弱点</option>
-									<option value="1">弱点</option>
-									<option value="0" selected>等倍</option>
-									<option value="3">耐性</option>
-									<option value="4">2重耐性</option>
-									<option value="6">3重耐性</option>
-									</select>
-								</p>
-								<p>
-									技威力： 
-									<select id="poke1_a_l" name="poke1_a_l">
-									<option value="250">250 通常Lv1</option>
-									<option value="300">300 通常Lv2</option>
-									<option value="350">350 通常Lv3</option>
-									<option value="450" class="maxlev">450 通常Lv4</option>
-									<option value="350">350 キョLv1</option>
-									<option value="400">400 キョLv2</option>
-									<option value="450" selected>450 キョLv3</option>
-									<option value="550" class="maxlev">550 キョLv4</option>
-									</select>
-								</p>
-								<div class="pokeicon"><span id="poke1_img"></span></div>
-								<p>攻：<span id="poke1_a_w"></span><br />防：<span id="poke1_b_w"></span><br />HP：<span id="poke1_h_w"></span><br />CP：<span id="poke1_cp"></span></p>
-								<p>火力指数：<span id="poke1_a_index"></span> (<span id="poke1_a_index_per"></span>)</p>
-								<p>耐久指数：<span id="poke1_hb_index"></span><br />シールド：<span id="poke1_b_index"></span></p>
-								<p>壁1枚　：<span id="poke1_b_1"></span><br />壁3枚　：<span id="poke1_b_3"></span><br />壁5枚　：<span id="poke1_b_5"></span><br />壁7枚　：<span id="poke1_b_7"></span><br />壁9枚　：<span id="poke1_b_9"></span><br /></p>
-							</div>
-							<div class="col-sm">
-								<h2>ポケモン2</h2>
-								<div class="name-search">
-									<input type="search" autocomplete="off" aria-label="ポケモン2の名前検索" id="poke2_search">
-									<div aria-live="polite"></div>
-								</div>
-								<select hidden id="poke2" name="poke2"></select>
-								<p>攻個体値：<input type="number" name="poke2_a" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>防個体値：<input type="number" name="poke2_b" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>HP個体値：<input type="number" name="poke2_h" value="15" maxlength="2" style="width:90px;"> </p>
-								<p>レベル　：<input type="number" name="poke2_l" value="50" maxlength="4" style="width:90px;" step="0.5"> </p>
-								<p>
-									攻撃倍率： 
-									<select id="poke2_week" name="poke2_week">
-									<option value="4">二重弱点</option>
-									<option value="3" selected>弱点</option>
-									<option value="0">等倍</option>
-									<option value="1">耐性</option>
-									<option value="2">2重耐性</option>
-									<option value="5">3重耐性</option>
-									</select>
-								</p>
-								<p>
-									防御倍率： 
-									<select id="poke1_week" name="poke2_resist">
-									<option value="2">二重弱点</option>
-									<option value="1">弱点</option>
-									<option value="0" selected>等倍</option>
-									<option value="3">耐性</option>
-									<option value="4">2重耐性</option>
-									<option value="6">3重耐性</option>
-									</select>
-								</p>
-								<p>
-									技威力： 
-									<select id="poke2_a_l" name="poke2_a_l">
-									<option value="250">250 通常Lv1</option>
-									<option value="300">300 通常Lv2</option>
-									<option value="350">350 通常Lv3</option>
-									<option value="450" class="maxlev">450 通常Lv4</option>
-									<option value="350">350 キョLv1</option>
-									<option value="400">400 キョLv2</option>
-									<option value="450" selected>450 キョLv3</option>
-									<option value="550" class="maxlev">550 キョLv4</option>
-									</select>
-								</p>
-								<div class="pokeicon"><span id="poke2_img"></span></div>
-								<p>攻：<span id="poke2_a_w"></span><br />防：<span id="poke2_b_w"></span><br />HP：<span id="poke2_h_w"></span><br />CP：<span id="poke2_cp"></span></p>
-								<p>火力指数：<span id="poke2_a_index"></span> (<span id="poke2_a_index_per"></span>)</p>
-								<p>耐久指数：<span id="poke2_hb_index"></span><br />シールド：<span id="poke2_b_index"></span></p>
-								<p>壁1枚　：<span id="poke2_b_1"></span><br />壁3枚　：<span id="poke2_b_3"></span><br />壁5枚　：<span id="poke2_b_5"></span><br />壁7枚　：<span id="poke2_b_7"></span><br />壁9枚　：<span id="poke2_b_9"></span><br /></p>
-							</div>
-						</div>
-						<div class="row">
-							<p><input type="button" id="reset-data" value="データリセット" class="btn btn-primary"></p>
-						</div>
-						<div class="row">
-							<table class="table table-hover">
-								<tbody>
-									<tr>
-										<td>
-											・お知らせ・<br />
-											このツールではおおよそのダイマックス火力の計算が出来ます<br />
-											ダイウォールはLv3前提で計算してます面倒なので<br />
-											たまにキャッシュ消すかスーパーリロードした方が良いかも<br />
-											ザマゼンタの耐久はウォール1枚分を全てサイレントで加算しています<br />
-											要望文句苦情その他嫌がらせはこちらに頼みます <a href="https://ranger0.com/20260210/24124.html">https://ranger0.com/20260210/24124.html</a><br />
-										</td>
-									</tr>
-									<tr>
-										<td>
-											・更新履歴<br />
-											マルヤクデ マニューラ追加<br />
-											鼻毛<br />
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</form>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-sm">
-				</div>
-			</div>
-			<script>
-				//データセット
-
-					var cpm = [
-						{"PL":1,"CPM":0.0939999967813491},
-						{"PL":1.5,"CPM":0.135137430784308},
-						{"PL":2,"CPM":0.166397869586944},
-						{"PL":2.5,"CPM":0.192650914456886},
-						{"PL":3,"CPM":0.215732470154762},
-						{"PL":3.5,"CPM":0.236572655026622},
-						{"PL":4,"CPM":0.255720049142837},
-						{"PL":4.5,"CPM":0.273530381100769},
-						{"PL":5,"CPM":0.29024988412857},
-						{"PL":5.5,"CPM":0.306057381335773},
-						{"PL":6,"CPM":0.321087598800659},
-						{"PL":6.5,"CPM":0.335445032295077},
-						{"PL":7,"CPM":0.349212676286697},
-						{"PL":7.5,"CPM":0.36245774877879},
-						{"PL":8,"CPM":0.375235587358474},
-						{"PL":8.5,"CPM":0.387592411085168},
-						{"PL":9,"CPM":0.399567276239395},
-						{"PL":9.5,"CPM":0.41119354951725},
-						{"PL":10,"CPM":0.422500014305114},
-						{"PL":10.5,"CPM":0.432926413410414},
-						{"PL":11,"CPM":0.443107545375824},
-						{"PL":11.5,"CPM":0.453059953871985},
-						{"PL":12,"CPM":0.46279838681221},
-						{"PL":12.5,"CPM":0.472336077786704},
-						{"PL":13,"CPM":0.481684952974319},
-						{"PL":13.5,"CPM":0.490855810259008},
-						{"PL":14,"CPM":0.499858438968658},
-						{"PL":14.5,"CPM":0.508701756943992},
-						{"PL":15,"CPM":0.517393946647644},
-						{"PL":15.5,"CPM":0.525942508771329},
-						{"PL":16,"CPM":0.534354329109191},
-						{"PL":16.5,"CPM":0.542635762230353},
-						{"PL":17,"CPM":0.550792694091796},
-						{"PL":17.5,"CPM":0.558830599438087},
-						{"PL":18,"CPM":0.566754519939422},
-						{"PL":18.5,"CPM":0.574569148039264},
-						{"PL":19,"CPM":0.582278907299041},
-						{"PL":19.5,"CPM":0.589887911977272},
-						{"PL":20,"CPM":0.59740000963211},
-						{"PL":20.5,"CPM":0.604823657502073},
-						{"PL":21,"CPM":0.61215728521347},
-						{"PL":21.5,"CPM":0.61940411056605},
-						{"PL":22,"CPM":0.626567125320434},
-						{"PL":22.5,"CPM":0.633649181622743},
-						{"PL":23,"CPM":0.640652954578399},
-						{"PL":23.5,"CPM":0.647580963301656},
-						{"PL":24,"CPM":0.654435634613037},
-						{"PL":24.5,"CPM":0.661219263506722},
-						{"PL":25,"CPM":0.667934000492096},
-						{"PL":25.5,"CPM":0.674581899290818},
-						{"PL":26,"CPM":0.681164920330047},
-						{"PL":26.5,"CPM":0.687684905887771},
-						{"PL":27,"CPM":0.694143652915954},
-						{"PL":27.5,"CPM":0.700542893277978},
-						{"PL":28,"CPM":0.706884205341339},
-						{"PL":28.5,"CPM":0.713169102333341},
-						{"PL":29,"CPM":0.719399094581604},
-						{"PL":29.5,"CPM":0.725575616972598},
-						{"PL":30,"CPM":0.731700003147125},
-						{"PL":30.5,"CPM":0.734741011137376},
-						{"PL":31,"CPM":0.737769484519958},
-						{"PL":31.5,"CPM":0.740785574597326},
-						{"PL":32,"CPM":0.743789434432983},
-						{"PL":32.5,"CPM":0.746781208702482},
-						{"PL":33,"CPM":0.749761044979095},
-						{"PL":33.5,"CPM":0.752729105305821},
-						{"PL":34,"CPM":0.75568550825119},
-						{"PL":34.5,"CPM":0.758630366519684},
-						{"PL":35,"CPM":0.761563837528228},
-						{"PL":35.5,"CPM":0.764486065255226},
-						{"PL":36,"CPM":0.767397165298461},
-						{"PL":36.5,"CPM":0.77029727397159},
-						{"PL":37,"CPM":0.77318650484085},
-						{"PL":37.5,"CPM":0.776064945942412},
-						{"PL":38,"CPM":0.778932750225067},
-						{"PL":38.5,"CPM":0.781790064808426},
-						{"PL":39,"CPM":0.784636974334716},
-						{"PL":39.5,"CPM":0.787473583646825},
-						{"PL":40,"CPM":0.790300011634826},
-						{"PL":40.5,"CPM":0.792803950958807},
-						{"PL":41,"CPM":0.795300006866455},
-						{"PL":41.5,"CPM":0.79780392148697},
-						{"PL":42,"CPM":0.800300002098083},
-						{"PL":42.5,"CPM":0.802803892322847},
-						{"PL":43,"CPM":0.805299997329711},
-						{"PL":43.5,"CPM":0.807803863460723},
-						{"PL":44,"CPM":0.81029999256134},
-						{"PL":44.5,"CPM":0.812803834895026},
-						{"PL":45,"CPM":0.815299987792968},
-						{"PL":45.5,"CPM":0.817803806620319},
-						{"PL":46,"CPM":0.820299983024597},
-						{"PL":46.5,"CPM":0.822803778631297},
-						{"PL":47,"CPM":0.825299978256225},
-						{"PL":47.5,"CPM":0.827803750922782},
-						{"PL":48,"CPM":0.830299973487854},
-						{"PL":48.5,"CPM":0.832803753381377},
-						{"PL":49,"CPM":0.835300028324127},
-						{"PL":49.5,"CPM":0.837803755931569},
-						{"PL":50,"CPM":0.840300023555755},
-						{"PL":50.5,"CPM":0.842803729034748},
-						{"PL":51,"CPM":0.845300018787384},
-						{"PL":51.5,"CPM":0.847803702398935},
-						{"PL":52,"CPM":0.850300014019012},
-						{"PL":52.5,"CPM":0.852803676019539},
-						{"PL":53,"CPM":0.85530000925064},
-						{"PL":53.5,"CPM":0.857803649892077},
-						{"PL":54,"CPM":0.860300004482269},
-						{"PL":54.5,"CPM":0.862803624012168},
-						{"PL":55,"CPM":0.865299999713897},
-						{"PL":55.5,"CPM":1}
-					];
-
-					//{"name" : "", "a" : , "b" : , "h" : , "no" : "" , flug : 0},
-
-					// 保存済みの選択は配列の位置を使うため、新規データは末尾に追加する。
-					let poke_data;
-					function setupStorage(form) {
-						// 従来の保存キーとJSON形式を維持。検索途中の文字列は対象外。
-						const prefix = 'garlic:' + location.hostname + location.pathname + '>form>';
-						const fields = new Map();
-						for (const field of form.querySelectorAll('input[name], select[name]')) {
-							const key = prefix + field.localName + '.' + field.name;
-							fields.set(field, key);
-							try {
-								const value = JSON.parse(localStorage.getItem(key));
-								if (typeof value !== 'string' || !value) continue;
-								if (field.options && !Array.from(field.options).some(o => o.value === value)) continue;
-								if (field.type === 'number' && !Number.isFinite(Number(value))) continue;
-								if (field.name.endsWith('_l') && field.type === 'number' && !cpm[(Number(value)-1)*2]) continue;
-								field.value = value;
-							} catch (error) {
-								// 読み込めない項目は初期値で続行。
-							}
-						}
-						function save(event) {
-							const field = event.target;
-							if (!fields.has(field) || !field.value) return;
-							if (field.type === 'number' && field.name.endsWith('_l') && !cpm[(Number(field.value)-1)*2]) return;
-							try {
-								localStorage.setItem(fields.get(field), JSON.stringify(field.value));
-							} catch (error) {
-								console.warn('入力内容を保存できませんでした', error);
-							}
-						}
-						form.addEventListener('input', save);
-						form.addEventListener('change', save);
-						form.addEventListener('submit', event => event.preventDefault());
-						document.getElementById('reset-data').addEventListener('click', () => {
-							try {
-								for (const key of fields.values()) localStorage.removeItem(key);
-							} catch (error) {
-								console.warn('保存内容を削除できませんでした', error);
-							}
-							form.reset();
-							form.querySelectorAll('select[hidden]').forEach(select => $(select).triggerHandler('change'));
-							pokeCal();
-						});
-					}
-
-					async function initialize() {
-						const form = document.getElementById('damagecacl');
-						const status = document.getElementById('load-status');
-						try {
-							const response = await fetch('./pokemon.json', {cache:'no-cache'});
-							if (!response.ok) throw new Error(response.status);
-							poke_data = await response.json();
-							if (!Array.isArray(poke_data) || !poke_data.length) throw new Error('Invalid pokemon.json');
-							for (let n = 1; n <= 3; n++) {
-								const select = document.getElementById('poke' + n);
-								poke_data.forEach((p, i) => {
-									const selected = p.flug === n;
-									select.add(new Option(p.name, i, selected, selected));
-								});
-							}
-							// 選択肢を作ってから保存値を復元する。
-							setupStorage(form);
-							form.querySelectorAll('select[hidden]').forEach(select => $(select).triggerHandler('change'));
-							form.hidden = false;
-							status.hidden = true;
-							pokeCal();
-						} catch (error) {
-							console.error(error);
-							status.hidden = false;
-							status.textContent = '計算の準備に失敗しました。ページを再読み込みしてください。';
-						}
-					}
-					initialize();
-
-					function kana(text) {
-						return text.normalize('NFKC').trim().replace(/[ぁ-ゖ]/g,
-							c => String.fromCharCode(c.charCodeAt(0) + 96));
-					}
-
-					for (const id of ['poke3', 'poke1', 'poke2']) {
-						const select = document.getElementById(id);
-						const input = document.getElementById(id + '_search');
-						const results = input.nextElementSibling;
-						function clearSearch() {
-							input.value = select.selectedOptions[0]?.text || "";
-							results.replaceChildren();
-						}
-						$(select).on('change', clearSearch);
-						
-						window.addEventListener('pageshow', clearSearch);
-						input.parentElement.addEventListener('focusout', event => {
-							if (!input.parentElement.contains(event.relatedTarget)) clearSearch();
-						});
-						results.addEventListener('mousedown', event => event.preventDefault());
-						input.addEventListener('focus', () => {
-							input.value = '';
-							input.dispatchEvent(new Event('input'));
-						});
-						input.addEventListener('input', () => {
-							const query = kana(input.value);
-							results.replaceChildren();
-							
-							for (const option of select.options) {
-								if (!kana(option.text).includes(query)) continue;
-								const button = document.createElement('button');
-								button.type = 'button';
-								button.textContent = option.text;
-								button.addEventListener('click', () => {
-									select.value = option.value;
-									select.dispatchEvent(new Event('change', { bubbles:true }));
-									input.blur();
-								});
-								results.append(button);
-							}
-							results.scrollTop = 0;
-							if (!results.childElementCount) results.textContent = '候補がありません';
-						});
-						input.addEventListener('keydown', event => {
-							if (event.isComposing || event.keyCode === 229) return;
-							if (event.key === 'Escape') {
-								event.preventDefault();
-								input.blur();
-							}
-							if (event.key !== 'Enter') return;
-							event.preventDefault();
-							const buttons = [...results.children];
-							const exact = buttons.find(b => kana(b.textContent) === kana(input.value));
-							if (exact) exact.click();
-							else if (buttons.length === 1) buttons[0].click();
-							else buttons[0]?.focus();
-						});
-					}
-
-					function pokeCal(){
-						for (const level of document.querySelectorAll('#damagecacl input[type="number"][name$="_l"]')) {
-							if (!cpm[(Number(level.value)-1)*2]) return;
-						}
-						poke1 = Number($('#damagecacl [name=poke1]').val());
-						poke2 = Number($('#damagecacl [name=poke2]').val());
-						poke3 = Number($('#damagecacl [name=poke3]').val());
-
-						$("#poke1_img").html('<img src="img/'+ poke_data[poke1].no +'.png" class="pokeimg">');
-						poke1_cpm = cpm[(Number($('#damagecacl [name=poke1_l]').val())-1)*2].CPM;
-						poke1_a = (poke_data[poke1].a+Number($('#damagecacl [name=poke1_a]').val())) * poke1_cpm;
-						poke1_b = (poke_data[poke1].b+Number($('#damagecacl [name=poke1_b]').val())) * poke1_cpm;
-						poke1_h = Math.floor((poke_data[poke1].h+Number($('#damagecacl [name=poke1_h]').val())) * poke1_cpm);
-						poke1_a_index = Math.round(poke1_a * poke_week_cal(Number($('#damagecacl [name=poke1_week]').val())) * Number($('#damagecacl [name=poke1_a_l]').val()));
-						$("#poke1_a_w").html(Math.round(poke1_a*100)/100);
-						$("#poke1_b_w").html(Math.round(poke1_b*100)/100);
-						$("#poke1_h_w").html(poke1_h);
-						$("#poke1_a_index").html(poke1_a_index);
-						$("#poke1_cp").html( Math.floor((poke_data[poke1].a+Number($('#damagecacl [name=poke1_a]').val()))
-							 * Math.sqrt(poke_data[poke1].b+Number($('#damagecacl [name=poke1_b]').val()))
-							 * Math.sqrt(poke_data[poke1].h+Number($('#damagecacl [name=poke1_h]').val())) * poke1_cpm * poke1_cpm / 10));
-						poke1_hb_index = poke1_h * poke1_b * poke_week_cal(Number($('#damagecacl [name=poke1_resist]').val()));
-						poke1_b_index = poke1_b * 60 * poke_week_cal(Number($('#damagecacl [name=poke1_resist]').val()));
-						if (poke_data[poke1].no == "889") {
-							poke1_hb_index = poke1_hb_index + poke1_b_index;
-						}
-						$("#poke1_hb_index").html(Math.round(poke1_hb_index));
-						$("#poke1_b_index").html(Math.round(poke1_b_index));
-
-						$("#poke1_b_1").html(Math.round(poke1_hb_index+poke1_b_index));
-						$("#poke1_b_3").html(Math.round(poke1_hb_index+poke1_b_index*3));
-						$("#poke1_b_5").html(Math.round(poke1_hb_index+poke1_b_index*5));
-						$("#poke1_b_7").html(Math.round(poke1_hb_index+poke1_b_index*7));
-						$("#poke1_b_9").html(Math.round(poke1_hb_index+poke1_b_index*9));
-
-
-						$("#poke2_img").html('<img src="img/'+ poke_data[poke2].no +'.png" class="pokeimg">');
-						poke2_cpm = cpm[(Number($('#damagecacl [name=poke2_l]').val())-1)*2].CPM;
-						poke2_a = (poke_data[poke2].a+Number($('#damagecacl [name=poke2_a]').val())) * poke2_cpm;
-						poke2_b = (poke_data[poke2].b+Number($('#damagecacl [name=poke2_b]').val())) * poke2_cpm;
-						poke2_h = Math.floor((poke_data[poke2].h+Number($('#damagecacl [name=poke2_h]').val())) * poke2_cpm);
-						poke2_a_index = Math.round(poke2_a * poke_week_cal(Number($('#damagecacl [name=poke2_week]').val())) * Number($('#damagecacl [name=poke2_a_l]').val()));
-						$("#poke2_a_w").html(Math.round(poke2_a*100)/100);
-						$("#poke2_b_w").html(Math.round(poke2_b*100)/100);
-						$("#poke2_h_w").html(poke2_h);
-						$("#poke2_a_index").html(poke2_a_index);
-						$("#poke2_cp").html( Math.floor((poke_data[poke2].a+Number($('#damagecacl [name=poke2_a]').val()))
-							 * Math.sqrt(poke_data[poke2].b+Number($('#damagecacl [name=poke2_b]').val()))
-							 * Math.sqrt(poke_data[poke2].h+Number($('#damagecacl [name=poke2_h]').val())) * poke2_cpm * poke2_cpm / 10));
-						poke2_hb_index = poke2_h * poke2_b * poke_week_cal(Number($('#damagecacl [name=poke2_resist]').val()));
-						poke2_b_index = poke2_b * 60 * poke_week_cal(Number($('#damagecacl [name=poke2_resist]').val())) ;
-						if (poke_data[poke2].no == "889") {
-							poke2_hb_index = poke2_hb_index + poke2_b_index;
-						}
-						$("#poke2_hb_index").html(Math.round(poke2_hb_index));
-						$("#poke2_b_index").html(Math.round(poke2_b_index));
-
-						$("#poke2_b_1").html(Math.round(poke2_hb_index+poke2_b_index));
-						$("#poke2_b_3").html(Math.round(poke2_hb_index+poke2_b_index*3));
-						$("#poke2_b_5").html(Math.round(poke2_hb_index+poke2_b_index*5));
-						$("#poke2_b_7").html(Math.round(poke2_hb_index+poke2_b_index*7));
-						$("#poke2_b_9").html(Math.round(poke2_hb_index+poke2_b_index*9));
-
-
-						$("#poke3_img").html('<img src="img/'+ poke_data[poke3].no +'.png" class="pokeimg">');
-						poke3_cpm = cpm[(Number($('#damagecacl [name=poke3_l]').val())-1)*2].CPM;
-						poke3_a = (poke_data[poke3].a+Number($('#damagecacl [name=poke3_a]').val())) * poke3_cpm;
-						poke3_b = (poke_data[poke3].b+Number($('#damagecacl [name=poke3_b]').val())) * poke3_cpm;
-						poke3_h = Math.floor((poke_data[poke3].h+Number($('#damagecacl [name=poke3_h]').val())) * poke3_cpm);
-						poke3_a_index = Math.round(poke3_a * poke_week_cal(Number($('#damagecacl [name=poke3_week]').val())) * Number($('#damagecacl [name=poke3_a_l]').val()));
-						$("#poke3_a_w").html(Math.round(poke3_a*100)/100);
-						$("#poke3_b_w").html(Math.round(poke3_b*100)/100);
-						$("#poke3_h_w").html(poke3_h);
-						$("#poke3_a_index").html(poke3_a_index);
-						$("#poke3_cp").html( Math.floor((poke_data[poke3].a+Number($('#damagecacl [name=poke3_a]').val()))
-							 * Math.sqrt(poke_data[poke3].b+Number($('#damagecacl [name=poke3_b]').val()))
-							 * Math.sqrt(poke_data[poke3].h+Number($('#damagecacl [name=poke3_h]').val())) * poke3_cpm * poke3_cpm / 10));
-						poke3_hb_index = poke3_h * poke3_b * poke_week_cal(Number($('#damagecacl [name=poke3_resist]').val()));
-						poke3_b_index = poke3_b * 60 * poke_week_cal(Number($('#damagecacl [name=poke3_resist]').val()));
-						if (poke_data[poke3].no == "889") {
-							poke3_hb_index = poke3_hb_index + poke3_b_index;
-						}
-						$("#poke3_hb_index").html(Math.round(poke3_hb_index));
-						$("#poke3_b_index").html(Math.round(poke3_b_index));
-
-						$("#poke3_b_1").html(Math.round(poke3_hb_index+poke3_b_index));
-						$("#poke3_b_3").html(Math.round(poke3_hb_index+poke3_b_index*3));
-						$("#poke3_b_5").html(Math.round(poke3_hb_index+poke3_b_index*5));
-						$("#poke3_b_7").html(Math.round(poke3_hb_index+poke3_b_index*7));
-						$("#poke3_b_9").html(Math.round(poke3_hb_index+poke3_b_index*9));
-
-
-						$("#poke1_a_index_per").html(Math.round(poke1_a_index / poke3_a_index * 10000)/100+'%');
-						$("#poke2_a_index_per").html(Math.round(poke2_a_index / poke3_a_index * 10000)/100+'%');
-					}
-
-					function poke_week_cal(week) {
-						switch (week) {
-							case 0:
-								return 1;
-							break;
-							case 1:
-								return 1/1.6;
-							break;
-							case 2:
-								return 1/1.6/1.6;
-							break;
-							case 3:
-								return 1.6;
-							break;
-							case 4:
-								return 1.6*1.6;
-							break;
-							case 5:
-								return 1/1.6/1.6/1.6;
-							break;
-							case 6:
-								return 1.6*1.6*1.6;
-							break;
-							
-						}
-					}
-
-					$("#damagecacl").on('click keydown keyup keypress change',function (event) {
-						if (event.target.closest('.name-search')) return;
-						pokeCal();
-					});
-			</script>
-		</div>
-	</main>
-	<footer class="footer py-3"> </footer>
+<main>
+<div id="notice" role="status">ポケモン情報を読み込み中…</div>
+<div id="app" hidden>
+<div class="bar" id="swaps">入れ替え
+<button data-pair="01">基準 ⇄ 1</button><button data-pair="02">基準 ⇄ 2</button><button data-pair="12">1 ⇄ 2</button>
+<button id="share">共有URLをコピー</button>
+</div>
+<input id="url" readonly hidden aria-label="共有URL">
+<div class="legend">基準との比較　<span class="up">▲ 高い</span>　<span class="down">▼ 低い</span>　同じ値は無印</div>
+<div id="columns"></div>
+<details><summary>お気に入り</summary>
+<div class="bar"><input id="title" maxlength="40" placeholder="組み合わせ名" aria-label="組み合わせ名"><button id="save">現在の条件を保存</button></div>
+<div class="bar"><select id="saved" aria-label="保存済みの組み合わせ"></select><button id="load">呼び出す</button><button id="remove">削除</button></div>
+</details>
+<button id="reset">データリセット</button>
+</div>
+<table class="table table-hover">
+<tbody>
+<tr>
+<td>
+・お知らせ・<br />
+このツールではおおよそのダイマックス火力の計算が出来ます<br />
+ダイウォールはLv3前提で計算してます面倒なので<br />
+たまにキャッシュ消すかスーパーリロードした方が良いかも<br />
+ザマゼンタの耐久指数にはウォール1枚分を加算しています<br />
+要望文句苦情その他嫌がらせはこちらに頼みます <a href="https://ranger0.com/20260210/24124.html">https://ranger0.com/20260210/24124.html</a><br />
+</td>
+</tr>
+<tr>
+<td>
+・更新履歴<br />
+マルヤクデ マニューラ追加<br />
+名前検索・条件の共有・お気に入り保存に対応<br />
+</td>
+</tr>
+</tbody>
+</table>
+</main>
 </body>
 </html>
