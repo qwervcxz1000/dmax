@@ -78,7 +78,7 @@ td::first-line { font-weight:bold }
   h1 { font-size:17px }
   nav a { font-size:12px }
   #columns { --key:clamp(56px,16vw,78px); margin:10px 0; gap:0; background:#fffef8 }
-  section { min-width:0; padding:0; box-shadow:none; border:0 }
+  section { min-width:0; padding:0; box-shadow:none; border:0; background:transparent }
   #columns { outline:1px solid #436780 }
   .result-row { box-shadow:inset 1px 0 #b6cad4 }
   section + section h2 { border-left:1px solid #edf5fa }
@@ -96,7 +96,7 @@ td::first-line { font-weight:bold }
   .fields label { grid-template-columns:minmax(0,1fr); font-size:12px; text-align:center; gap:1px }
   .fields label > input,.fields label > select { text-align:center }
   .fields select { font-size:clamp(12px,3.45vw,15px); appearance:none; background:#edf5fa; text-align-last:center }
-  .portrait { border:0; justify-content:center; flex-direction:column; flex-wrap:nowrap; height:86px; font-size:12px; line-height:1.2; text-align:center; gap:1px; margin-top:6px; padding:0 2px }
+  .portrait { position:relative; z-index:1; overflow-wrap:anywhere; border:0; justify-content:center; flex-direction:column; flex-wrap:nowrap; height:86px; font-size:12px; line-height:1.2; text-align:center; gap:1px; margin-top:6px; padding:0 2px }
   .portrait img { height:38px; width:38px }
   .error { font-size:12px }
   #columns:has(input:invalid) .results { display:none }
