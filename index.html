@@ -31,12 +31,62 @@
 			background:white; color:#164975; border:1px solid #bccbd5;
 		}
 		.name-search button:hover, .name-search button:focus { background:#e2f2ff; }
+		body {
+			color:#243e54;
+			background-color:#edf5f6;
+			background-image:linear-gradient(#dae9ed 1px,transparent 1px),linear-gradient(90deg,#dae9ed 1px,transparent 1px);
+			background-size:16px 16px;
+		}
+		header { background:#dcecf4; border-bottom:3px double #436780; }
+		header .container { display:flex; align-items:center; gap:12px; min-height:60px; padding:0; }
+		h1 { margin:0; font:bold 22px "ＭＳ 明朝","Yu Mincho",serif; text-shadow:2px 2px white; }
+		a { color:#1649a0; text-decoration:underline; }
+		header a { margin-left:auto; font-size:14px; }
+		#damagecacl .col-sm {
+			background:#fffef8; outline:1px solid #436780;
+			box-shadow:4px 4px #aec5cf; margin-bottom:18px;
+		}
+		#damagecacl .col-sm + .col-sm { box-shadow:inset 1px 0 #93b5c7, 4px 4px #aec5cf; }
+		.col-sm h2 {
+			margin:5px -10px 12px; padding:6px 10px; color:white;
+			background:#365b78; font:bold 16px sans-serif; letter-spacing:.1em;
+		}
+		.col-sm:first-child h2 { background:#275268; }
+		.col-sm h2::before { content:"◆"; color:#ffcf89; margin-right:8px; font-size:12px; }
+		.col-sm p { margin-bottom:9px; }
+		input, select { color:#243e54; border:1px solid #7794a7; border-radius:0; }
+		input:focus, select:focus { outline:2px solid #367095; }
+		.pokeicon { margin:12px 0 6px; padding:6px 0 0 70px; border-top:1px dotted #93b5c7; }
+		.pokeicon + p { font-variant-numeric:tabular-nums; }
+		.pokeicon + p + p { background:#dcecf4; padding:4px 0; font-weight:bold; }
+		.btn-primary { border:1px solid #436780; border-radius:0; background:#dcecf4; color:#243e54; box-shadow:2px 2px #aec5cf; }
+		.btn-primary:hover { background:#365b78; }
+		.table { background:#fffef8; color:inherit; outline:1px solid #436780; font-size:14px; }
+		.table td { border-top:3px double #93b5c7; overflow-wrap:anywhere; }
+		.table td::first-line { font-weight:bold; color:#365b78; }
+		@media(max-width:1199px) {
+			#damagecacl > .row:not(:first-child) { margin-inline:0; }
+		}
+		@media(max-width:575px) {
+			main > .container, header .container { padding-inline:16px; }
+			h1 { font-size:16px; }
+			header svg { display:none; }
+		}
 	</style>
 </head>
 <body>
-	<header>
-		<nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
-			<span class="navbar-brand">ダイマックス火力計算(仮)</span>
+	<header class="fixed-top">
+		<nav class="container">
+			<svg width="40" height="35" viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="#243e54" d="M3 1h24v18h-9v2h11v6H1v-6h11v-2H3z"/>
+      <path fill="#c6c6b9" d="M4 2h22v16H4zM2 22h26v4H2zM13 19h4v2h-4z"/>
+      <path fill="#fffef8" d="M4 2h22v1H5v14H4zM2 22h26v1H2z"/>
+      <path fill="#243e54" d="M6 4h18v11H6zM17 24h8v1h-8z"/>
+      <path fill="#89f2c6" d="M9 6h2v1H9zM11 7h2v1h-2zM13 8h2v1h-2zM11 9h2v1h-2zM9 10h2v1H9zM15 11h5v1h-5z"/>
+      <path fill="#ce5821" d="M21 16h3v1h-3zM4 24h2v1H4z"/>
+    </svg>
+			<h1>ダイマックス火力計算(仮)</h1>
+			<a href="/">勇一工房へ戻る</a>
 		</nav>
 	</header>
 	<main role="main" class="flex-shrink-0">
@@ -47,7 +97,7 @@
 					<form id="damagecacl" hidden>
 						<div class="row">
 							<div class="col-sm">
-								<p>・基準用</p>
+								<h2>基準用</h2>
 								<div class="name-search">
 									<input type="search" data-storage="false" autocomplete="off" aria-label="基準用の名前検索" id="poke3_search">
 									<div aria-live="polite"></div>
@@ -99,7 +149,7 @@
 								<p>壁1枚　：<span id="poke3_b_1"></span><br />壁3枚　：<span id="poke3_b_3"></span><br />壁5枚　：<span id="poke3_b_5"></span><br />壁7枚　：<span id="poke3_b_7"></span><br />壁9枚　：<span id="poke3_b_9"></span><br /></p>
 							</div>
 							<div class="col-sm">
-								<p>・ポケモン1</p>
+								<h2>ポケモン1</h2>
 								<div class="name-search">
 									<input type="search" data-storage="false" autocomplete="off" aria-label="ポケモン1の名前検索" id="poke1_search">
 									<div aria-live="polite"></div>
@@ -151,7 +201,7 @@
 								<p>壁1枚　：<span id="poke1_b_1"></span><br />壁3枚　：<span id="poke1_b_3"></span><br />壁5枚　：<span id="poke1_b_5"></span><br />壁7枚　：<span id="poke1_b_7"></span><br />壁9枚　：<span id="poke1_b_9"></span><br /></p>
 							</div>
 							<div class="col-sm">
-								<p>・ポケモン2</p>
+								<h2>ポケモン2</h2>
 								<div class="name-search">
 									<input type="search" data-storage="false" autocomplete="off" aria-label="ポケモン2の名前検索" id="poke2_search">
 									<div aria-live="polite"></div>
