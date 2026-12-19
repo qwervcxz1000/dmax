@@ -114,6 +114,16 @@ const cpms = [
 
 // 火力・耐久・CPの計算
 const multipliers = [1, 1/1.6, 1/1.6/1.6, 1.6, 1.6*1.6, 1/1.6/1.6/1.6, 1.6*1.6*1.6];
+// 剣盾でキョダイマックスできる種族。GOでの実装状況には依存しない。
+const gigantamax = new Set([
+  '003','006','009','012','025','052','068','094','099','131','133','143',
+  '569','809','812','815','818','823','826','834','839','841','842','844',
+  '849','851','858','861','869','879','884','892'
+]);
+function defaultMove(no) {
+  // ムゲンダイナもキョLv3として扱う。
+  return (no === '890' || gigantamax.has(no)) ? 6 : 2;
+}
 const moves = [250,300,350,450,350,400,450,550];
 
 function calculate(p, slot, cpm) {
@@ -195,6 +205,8 @@ function search(panel,i) {
       button.append(picture(p,34),p.name);
       button.onclick = () => {
         team[i].no = p.no;
+        team[i].move = defaultMove(p.no);
+        panel.querySelector('[name=move]').value = team[i].move;
         for (const key of ['a','b','h']) {
           team[i][key] = Math.min(team[i][key], ivLimit(p.no));
           panel.querySelector('[name='+key+']').value = team[i][key];
@@ -410,7 +422,10 @@ async function start() {
   if (dex.size!==data.length) throw Error('図鑑番号の重複');
   levels = new Map(cpms.map(x=>[x.PL,x.CPM]));
   maxLevel = Math.max(...levels.keys());
-  defaults = [3,1,2].map(n=>({no:data.find(p=>p.flug===n).no,a:15,b:15,h:15,l:50,week:3,resist:0,move:6}));
+  defaults = [3,1,2].map(n=>{
+    const no = data.find(p=>p.flug===n).no;
+    return {no,a:15,b:15,h:15,l:50,week:3,resist:0,move:defaultMove(no)};
+  });
   labels.forEach(build);
   actions();
   function restore() {
@@ -418,7 +433,8 @@ async function start() {
     const previous = read(current, defaults);
     const saved = defaults.map((base,i)=>Object.fromEntries(keys.map(k=>{
       const value = previous[i]?.[k];
-      return [k,valid(k,value,previous[i]?.no)?value:base[k]];
+      const fallback = k==='move' && dex.has(previous[i]?.no) ? defaultMove(previous[i].no) : base[k];
+      return [k,valid(k,value,previous[i]?.no)?value:fallback];
     })));
     const link = shared();
     apply(link || saved);
