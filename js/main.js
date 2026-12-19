@@ -206,7 +206,6 @@ function search(panel,i) {
       button.onclick = () => {
         team[i].no = p.no;
         team[i].move = defaultMove(p.no);
-        panel.querySelector('[name=move]').value = team[i].move;
         for (const key of ['a','b','h']) {
           team[i][key] = Math.min(team[i][key], ivLimit(p.no));
           panel.querySelector('[name='+key+']').value = team[i][key];
@@ -263,14 +262,14 @@ function build(title,i) {
   input.setAttribute('aria-expanded','false');
   search(panel,i);
   for (const [key,[name,options]] of Object.entries(fields)) {
+    if (key==='move') continue;
     const label = document.createElement('label');
     const field = document.createElement(options?'select':'input');
     field.name = key;
     field.setAttribute('aria-label',title+' '+name);
     if (options) {
       options.forEach((v,n)=>{
-        const text = key==='move' ? moves[v]+' '+(v<4?'通常':'キョ')+'Lv'+(v%4+1) : types[n];
-        field.add(new Option(text,v));
+        field.add(new Option(types[n],v));
       });
     } else {
       const level = key==='l';
@@ -316,6 +315,28 @@ function build(title,i) {
     label.append(name+'：',field);
     panel.querySelector('.fields').append(label);
   }
+  const controls = panel.querySelector('.fields');
+  controls.insertAdjacentHTML('beforeend',`
+    <label class="move-toggle">キョダイ：<input type="checkbox" aria-label="${title}のキョダイマックス"></label>
+    <div class="level-row">
+      <label for="move-${i}">技レベル：</label>
+      <div class="level-step move-step">
+        <button type="button" aria-label="${title}の技レベルを下げる">−</button>
+        <output id="move-${i}"></output>
+        <button type="button" aria-label="${title}の技レベルを上げる">＋</button>
+      </div>
+    </div>
+    <label>技威力：<output class="move-power"></output></label>`);
+  controls.querySelector('.move-toggle input').onchange = event => {
+    team[i].move = team[i].move%4 + (event.target.checked ? 4 : 0);
+    update();
+  };
+  controls.querySelectorAll('.move-step button').forEach((button,n)=>{
+    button.onclick = () => {
+      team[i].move += n ? 1 : -1;
+      update();
+    };
+  });
   el('columns').append(panel);
   panels.push(panel);
 }
@@ -332,6 +353,13 @@ function render() {
   const results = team.map(s=>calculate(dex.get(s.no),s,levels.get(s.l)));
   panels.forEach((panel,i)=>{
     const p = dex.get(team[i].no);
+    const move = team[i].move;
+    const level = move%4 + 1;
+    panel.querySelector('.move-toggle input').checked = move>=4;
+    panel.querySelector('.move-step output').value = 'Lv'+level;
+    panel.querySelector('.move-step button:first-child').disabled = level===1;
+    panel.querySelector('.move-step button:last-child').disabled = level===4;
+    panel.querySelector('.move-power').value = moves[move];
     for (const field of panel.querySelectorAll('.level-step input')) {
       const key = field.name;
       if (key !== 'l') field.max = ivLimit(p.no);
