@@ -159,14 +159,15 @@ let dex, levels, defaults, team, maxLevel;
 const say = text => { el('notice').textContent = text; };
 const kana = s => s.normalize('NFKC').trim().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
 
-function valid(key,value) {
+const ivLimit = no => no === '000' ? 999 : 15;
+function valid(key,value,no) {
   if (key === 'no') return dex.has(value);
   if (key === 'l') return levels.has(value);
   const options = fields[key][1];
-  return options ? options.includes(value) : Number.isInteger(value) && value>=0 && value<=15;
+  return options ? options.includes(value) : Number.isInteger(value) && value>=0 && value<=ivLimit(no);
 }
 function validTeam(data) {
-  return Array.isArray(data) && data.length===3 && data.every(slot=>slot && keys.every(k=>valid(k,slot[k])));
+  return Array.isArray(data) && data.length===3 && data.every(slot=>slot && keys.every(k=>valid(k,slot[k],slot.no)));
 }
 function picture(p,size) {
   const img = new Image(size,size);
@@ -194,6 +195,10 @@ function search(panel,i) {
       button.append(picture(p,34),p.name);
       button.onclick = () => {
         team[i].no = p.no;
+        for (const key of ['a','b','h']) {
+          team[i][key] = Math.min(team[i][key], ivLimit(p.no));
+          panel.querySelector('[name='+key+']').value = team[i][key];
+        }
         close();
         input.blur();
         update();
@@ -264,15 +269,16 @@ function build(title,i) {
       };
     }
     field.oninput = () => {
-      if (field.validity.valid && valid(key,+field.value)) {
+      if (field.validity.valid && valid(key,+field.value,team[i].no)) {
         team[i][key] = +field.value;
         update();
       } else render();
     };
-    if (key==='l') {
+    if (!options) {
+      const delta = Number(field.step);
       const row = document.createElement('div');
       row.className = 'level-row';
-      field.id = 'level-'+i;
+      field.id = 'stat-'+key+'-'+i;
       label.htmlFor = field.id;
       label.textContent = name+'：';
       const step = document.createElement('div');
@@ -281,10 +287,10 @@ function build(title,i) {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = direction<0?'−':'＋';
-        b.setAttribute('aria-label', title+'のレベルを0.5'+(direction<0?'下げる':'上げる'));
+        b.setAttribute('aria-label', title+'の'+name+'を'+delta+(direction<0?'下げる':'上げる'));
         b.onclick = () => {
-          const next = team[i].l + direction*0.5;
-          if (!levels.has(next)) return;
+          const next = team[i][key] + direction*delta;
+          if (!valid(key,next,team[i].no)) return;
           field.value = next;
           field.dispatchEvent(new Event('input',{bubbles:true}));
         };
@@ -314,9 +320,13 @@ function render() {
   const results = team.map(s=>calculate(dex.get(s.no),s,levels.get(s.l)));
   panels.forEach((panel,i)=>{
     const p = dex.get(team[i].no);
-    const [minus,plus] = panel.querySelectorAll('.level-step button');
-    minus.disabled = !levels.has(team[i].l - 0.5);
-    plus.disabled = !levels.has(team[i].l + 0.5);
+    for (const field of panel.querySelectorAll('.level-step input')) {
+      const key = field.name;
+      if (key !== 'l') field.max = ivLimit(p.no);
+      const delta = Number(field.step);
+      field.previousElementSibling.disabled = !valid(key,team[i][key]-delta,p.no);
+      field.nextElementSibling.disabled = !valid(key,team[i][key]+delta,p.no);
+    }
     const face = panel.querySelector('.portrait');
     if (face.dataset.no!==p.no) {
       face.dataset.no = p.no;
@@ -324,7 +334,7 @@ function render() {
     }
     const error = panel.querySelector('.error');
     const invalid = panel.querySelector('input:invalid');
-    error.textContent = !invalid?'':invalid.name==='l'?'1～'+maxLevel+'を0.5刻みで入力':'個体値は0～15の整数で入力';
+    error.textContent = !invalid?'':invalid.name==='l'?'1～'+maxLevel+'を0.5刻みで入力':'個体値は0～'+ivLimit(p.no)+'の整数で入力';
     const r = results[i], base = results[0];
     const threshold = i===0 || panels[0].querySelector('input:invalid') ? '—' : firstAbove(team[i],base.a_index);
     const ratio = Math.round(r.a_index/base.a_index*10000)/100;
@@ -408,7 +418,7 @@ async function start() {
     const previous = read(current, defaults);
     const saved = defaults.map((base,i)=>Object.fromEntries(keys.map(k=>{
       const value = previous[i]?.[k];
-      return [k,valid(k,value)?value:base[k]];
+      return [k,valid(k,value,previous[i]?.no)?value:base[k]];
     })));
     const link = shared();
     apply(link || saved);
