@@ -160,7 +160,7 @@ const labels = ['基準用','ポケモン1','ポケモン2'];
 const keys = ['no','a','b','h','l','week','resist','move'];
 const types = ['二重弱点','弱点','等倍','耐性','2重耐性','3重耐性'];
 const fields = {
-  a:['攻個体値'], b:['防個体値'], h:['HP個体値'], l:['レベル'],
+  a:['攻撃個体値'], b:['防御個体値'], h:['HP個体値'], l:['レベル'],
   week:['攻撃倍率',[4,3,0,1,2,5]], resist:['防御倍率',[2,1,0,3,4,6]],
   move:['技威力',moves.map((v,i)=>i)]
 };
@@ -325,8 +325,7 @@ function build(title,i) {
         <output id="move-${i}"></output>
         <button type="button" aria-label="${title}の技レベルを上げる">＋</button>
       </div>
-    </div>
-    <label>技威力：<output class="move-power"></output></label>`);
+    </div>`);
   controls.querySelector('.move-toggle input').onchange = event => {
     team[i].move = team[i].move%4 + (event.target.checked ? 4 : 0);
     update();
@@ -359,7 +358,6 @@ function render() {
     panel.querySelector('.move-step output').value = 'Lv'+level;
     panel.querySelector('.move-step button:first-child').disabled = level===1;
     panel.querySelector('.move-step button:last-child').disabled = level===4;
-    panel.querySelector('.move-power').value = moves[move];
     for (const field of panel.querySelectorAll('.level-step input')) {
       const key = field.name;
       if (key !== 'l') field.max = ivLimit(p.no);
@@ -389,7 +387,7 @@ function render() {
         (k==='a_index'?'<small>('+ratio+'%)</small>':'')+'</div>';
     }
     panel.querySelector('.results').innerHTML = invalid?'':[
-      row('攻','a_w'), row('防','b_w'), row('HP','h_w'), row('CP','cp'),
+      row('攻撃','a_w'), row('防御','b_w'), row('HP','h_w'), row('CP','cp'),
       row('火力指数','a_index','power'),
       '<div class="result-row threshold"><span>基準超えLv</span><span></span><span data-stat="threshold">'+threshold+'</span></div>',
       row('耐久指数','hb_index'),

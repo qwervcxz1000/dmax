@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ダイマックス火力計算(仮)</title>
-<script type="module" src="js/main.js?v=11"></script>
+<script type="module" src="js/main.js?v=12"></script>
 <style>
 * { box-sizing:border-box }
 body { margin:0; color:#243e54; font:16px/1.5 "ＭＳ Ｐゴシック",sans-serif;
@@ -142,12 +142,14 @@ td::first-line { font-weight:bold }
 }
 .fields .move-toggle { cursor:pointer; min-height:28px }
 .fields .move-toggle input { width:18px; height:18px; min-height:0; margin:0; justify-self:center; accent-color:#28577a; cursor:pointer }
-.move-step output,.move-power { text-align:center; font-weight:bold; font-variant-numeric:tabular-nums }
+.move-step output { text-align:center; font-weight:bold; font-variant-numeric:tabular-nums }
 .move-step output { line-height:32px; background:white; border-block:1px solid #96aebe }
 @media(max-width:767px) {
   .fields .move-toggle { display:flex; justify-content:center; align-items:center }
   .move-step output { line-height:34px; font-size:14px }
-  .move-power { font-size:15px }
+}
+@media(min-width:768px) {
+  .fields .level-row label { font-size:14px }
 }
 </style>
 </head>
@@ -192,7 +194,7 @@ td::first-line { font-weight:bold }
 <tr>
 <td>
 ・更新履歴<br />
-<div id="last-updated">最終更新日時　<time datetime="2026-12-20T01:47:00+09:00">2026年12月20日 01:47</time></div>
+<div id="last-updated">最終更新日時　<time datetime="2026-12-20T01:50:00+09:00">2026年12月20日 01:50</time></div>
 <div id="history-entries">
 ギャラドスの防御種族値を修正（286→186）<br />
 アグノム・アマージョ・エムリット・エルフーン・ココロモリ・ディアルガ・ニャオニクス・パルキア・メルメタル・ユクシー・レジドラゴを追加<br />
