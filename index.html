@@ -63,7 +63,6 @@ img { object-fit:contain }
 }
 .up { color:#086342 }
 .down { color:#a13920 }
-.legend { font-size:14px; margin:6px 0 }
 .bar { margin:8px 0 }
 table { width:100%; border-collapse:collapse; font-size:14px; overflow-wrap:anywhere; margin-top:18px }
 td { padding:10px; border-top:3px double #93b5c7 }
@@ -87,7 +86,6 @@ td::first-line { font-weight:bold }
   h2 { text-align:center; font-size:14px; padding:5px 0; margin:0 0 6px; letter-spacing:0 }
   .bar { font-size:13px; gap:4px; justify-content:center }
   .bar button { font-size:13px; padding:4px; min-height:34px }
-  .legend { font-size:12px; text-align:center }
   .search,.fields { margin:0 3px; max-width:none }
   .search input,.fields input,.fields select { padding:1px; min-height:36px; text-align:center; font-size:16px }
   .search input:not(:focus) { font-size:clamp(12px,3.4vw,15px) }
@@ -167,9 +165,7 @@ td::first-line { font-weight:bold }
 <button id="share">共有URLをコピー</button>
 </div>
 <input id="url" readonly hidden aria-label="共有URL">
-<div class="legend">基準との比較　<span class="up">▲ 高い</span>　<span class="down">▼ 低い</span>　同じ値は無印</div>
 <div id="columns"></div>
-<div class="legend">基準超えLv（試験版）　基準用の火力指数を初めて上回るレベルです。Lv1～50を0.5刻みで比較し、同値以下の場合は「未達」と表示します。</div>
 <button id="reset">データリセット</button>
 </div>
 <table class="table table-hover">
@@ -187,15 +183,11 @@ td::first-line { font-weight:bold }
 <tr>
 <td>
 ・更新履歴<br />
-<div id="last-updated">最終更新日時　<time datetime="2026-12-19T19:45:00+09:00">2026年12月19日 19:45</time></div>
+<div id="last-updated">最終更新日時　<time datetime="2026-12-19T19:52:00+09:00">2026年12月19日 19:52</time></div>
 <div id="history-entries">
-ポケモンの表示位置を調整し、計算処理とCPMデータを統合<br />
 ギャラドスの防御種族値を修正（286→186）<br />
-アマージョ・エルフーン・ココロモリを追加、レパルダスを一覧から削除<br />
-レベルを0.5ずつ調整できるボタンを追加<br />
-基準超えLvの試験表示を追加<br />
+アマージョ・エルフーン・ココロモリを追加<br />
 アグノム・エムリット・ディアルガ・ニャオニクス・パルキア・メルメタル・ユクシー・レジドラゴを追加<br />
-名前検索・条件の共有に対応<br />
 </div>
 </td>
 </tr>
