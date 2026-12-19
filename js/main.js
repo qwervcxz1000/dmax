@@ -1,6 +1,150 @@
-import {calculate, moves} from './calculator.js';
-import {read, write, migrate, current} from './storage.js';
+// レベル補正値（PL, CPM）
+const cpms = [
+  {"PL":1,"CPM":0.0939999967813491},
+  {"PL":1.5,"CPM":0.135137430784308},
+  {"PL":2,"CPM":0.166397869586944},
+  {"PL":2.5,"CPM":0.192650914456886},
+  {"PL":3,"CPM":0.215732470154762},
+  {"PL":3.5,"CPM":0.236572655026622},
+  {"PL":4,"CPM":0.255720049142837},
+  {"PL":4.5,"CPM":0.273530381100769},
+  {"PL":5,"CPM":0.29024988412857},
+  {"PL":5.5,"CPM":0.306057381335773},
+  {"PL":6,"CPM":0.321087598800659},
+  {"PL":6.5,"CPM":0.335445032295077},
+  {"PL":7,"CPM":0.349212676286697},
+  {"PL":7.5,"CPM":0.36245774877879},
+  {"PL":8,"CPM":0.375235587358474},
+  {"PL":8.5,"CPM":0.387592411085168},
+  {"PL":9,"CPM":0.399567276239395},
+  {"PL":9.5,"CPM":0.41119354951725},
+  {"PL":10,"CPM":0.422500014305114},
+  {"PL":10.5,"CPM":0.432926413410414},
+  {"PL":11,"CPM":0.443107545375824},
+  {"PL":11.5,"CPM":0.453059953871985},
+  {"PL":12,"CPM":0.46279838681221},
+  {"PL":12.5,"CPM":0.472336077786704},
+  {"PL":13,"CPM":0.481684952974319},
+  {"PL":13.5,"CPM":0.490855810259008},
+  {"PL":14,"CPM":0.499858438968658},
+  {"PL":14.5,"CPM":0.508701756943992},
+  {"PL":15,"CPM":0.517393946647644},
+  {"PL":15.5,"CPM":0.525942508771329},
+  {"PL":16,"CPM":0.534354329109191},
+  {"PL":16.5,"CPM":0.542635762230353},
+  {"PL":17,"CPM":0.550792694091796},
+  {"PL":17.5,"CPM":0.558830599438087},
+  {"PL":18,"CPM":0.566754519939422},
+  {"PL":18.5,"CPM":0.574569148039264},
+  {"PL":19,"CPM":0.582278907299041},
+  {"PL":19.5,"CPM":0.589887911977272},
+  {"PL":20,"CPM":0.59740000963211},
+  {"PL":20.5,"CPM":0.604823657502073},
+  {"PL":21,"CPM":0.61215728521347},
+  {"PL":21.5,"CPM":0.61940411056605},
+  {"PL":22,"CPM":0.626567125320434},
+  {"PL":22.5,"CPM":0.633649181622743},
+  {"PL":23,"CPM":0.640652954578399},
+  {"PL":23.5,"CPM":0.647580963301656},
+  {"PL":24,"CPM":0.654435634613037},
+  {"PL":24.5,"CPM":0.661219263506722},
+  {"PL":25,"CPM":0.667934000492096},
+  {"PL":25.5,"CPM":0.674581899290818},
+  {"PL":26,"CPM":0.681164920330047},
+  {"PL":26.5,"CPM":0.687684905887771},
+  {"PL":27,"CPM":0.694143652915954},
+  {"PL":27.5,"CPM":0.700542893277978},
+  {"PL":28,"CPM":0.706884205341339},
+  {"PL":28.5,"CPM":0.713169102333341},
+  {"PL":29,"CPM":0.719399094581604},
+  {"PL":29.5,"CPM":0.725575616972598},
+  {"PL":30,"CPM":0.731700003147125},
+  {"PL":30.5,"CPM":0.734741011137376},
+  {"PL":31,"CPM":0.737769484519958},
+  {"PL":31.5,"CPM":0.740785574597326},
+  {"PL":32,"CPM":0.743789434432983},
+  {"PL":32.5,"CPM":0.746781208702482},
+  {"PL":33,"CPM":0.749761044979095},
+  {"PL":33.5,"CPM":0.752729105305821},
+  {"PL":34,"CPM":0.75568550825119},
+  {"PL":34.5,"CPM":0.758630366519684},
+  {"PL":35,"CPM":0.761563837528228},
+  {"PL":35.5,"CPM":0.764486065255226},
+  {"PL":36,"CPM":0.767397165298461},
+  {"PL":36.5,"CPM":0.77029727397159},
+  {"PL":37,"CPM":0.77318650484085},
+  {"PL":37.5,"CPM":0.776064945942412},
+  {"PL":38,"CPM":0.778932750225067},
+  {"PL":38.5,"CPM":0.781790064808426},
+  {"PL":39,"CPM":0.784636974334716},
+  {"PL":39.5,"CPM":0.787473583646825},
+  {"PL":40,"CPM":0.790300011634826},
+  {"PL":40.5,"CPM":0.792803950958807},
+  {"PL":41,"CPM":0.795300006866455},
+  {"PL":41.5,"CPM":0.79780392148697},
+  {"PL":42,"CPM":0.800300002098083},
+  {"PL":42.5,"CPM":0.802803892322847},
+  {"PL":43,"CPM":0.805299997329711},
+  {"PL":43.5,"CPM":0.807803863460723},
+  {"PL":44,"CPM":0.81029999256134},
+  {"PL":44.5,"CPM":0.812803834895026},
+  {"PL":45,"CPM":0.815299987792968},
+  {"PL":45.5,"CPM":0.817803806620319},
+  {"PL":46,"CPM":0.820299983024597},
+  {"PL":46.5,"CPM":0.822803778631297},
+  {"PL":47,"CPM":0.825299978256225},
+  {"PL":47.5,"CPM":0.827803750922782},
+  {"PL":48,"CPM":0.830299973487854},
+  {"PL":48.5,"CPM":0.832803753381377},
+  {"PL":49,"CPM":0.835300028324127},
+  {"PL":49.5,"CPM":0.837803755931569},
+  {"PL":50,"CPM":0.840300023555755},
+  {"PL":50.5,"CPM":0.842803729034748},
+  {"PL":51,"CPM":0.845300018787384},
+  {"PL":51.5,"CPM":0.847803702398935},
+  {"PL":52,"CPM":0.850300014019012},
+  {"PL":52.5,"CPM":0.852803676019539},
+  {"PL":53,"CPM":0.85530000925064},
+  {"PL":53.5,"CPM":0.857803649892077},
+  {"PL":54,"CPM":0.860300004482269},
+  {"PL":54.5,"CPM":0.862803624012168},
+  {"PL":55,"CPM":0.865299999713897},
+  {"PL":55.5,"CPM":1}
+  ];
 
+// 火力・耐久・CPの計算
+const multipliers = [1, 1/1.6, 1/1.6/1.6, 1.6, 1.6*1.6, 1/1.6/1.6/1.6, 1.6*1.6*1.6];
+const moves = [250,300,350,450,350,400,450,550];
+
+function calculate(p, slot, cpm) {
+  const a = p.a + slot.a, b = p.b + slot.b, h = p.h + slot.h;
+  const attack = a * cpm, defense = b * cpm, hp = Math.floor(h * cpm);
+  const resist = multipliers[slot.resist];
+  const shield = defense * 60 * resist;
+  // ザマゼンタは最初からウォール1枚分を加算。
+  const endurance = hp * defense * resist + (p.no === '889' ? shield : 0);
+  const result = {
+    a_w: Math.round(attack*100)/100, b_w: Math.round(defense*100)/100, h_w: hp,
+    cp: Math.floor(a * Math.sqrt(b) * Math.sqrt(h) * cpm * cpm / 10),
+    a_index: Math.round(attack * multipliers[slot.week] * moves[slot.move]),
+    hb_index: Math.round(endurance), b_index: Math.round(shield)
+  };
+  for (const n of [1,3,5,7,9]) result['b_'+n] = Math.round(endurance + shield*n);
+  return result;
+}
+
+// 現行の図鑑番号ベースの保存形式
+function read(key, fallback = null) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function write(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch { return false; }
+}
+const current = 'dmax.v2.current';
+
+// 入力・表示・共有
 const el = id => document.getElementById(id);
 const labels = ['基準用','ポケモン1','ポケモン2'];
 const keys = ['no','a','b','h','l','week','resist','move'];
@@ -251,7 +395,7 @@ async function json(path) {
   return response.json();
 }
 async function start() {
-  const [data,cpms] = await Promise.all([json('pokemon.json'),json('data/cpm.json')]);
+  const data = await json('pokemon.json');
   dex = new Map(data.map(p=>[p.no,p]));
   if (dex.size!==data.length) throw Error('図鑑番号の重複');
   levels = new Map(cpms.map(x=>[x.PL,x.CPM]));
@@ -261,7 +405,7 @@ async function start() {
   actions();
   function restore() {
     say('');
-    const previous = read(current) ?? migrate(defaults);
+    const previous = read(current, defaults);
     const saved = defaults.map((base,i)=>Object.fromEntries(keys.map(k=>{
       const value = previous[i]?.[k];
       return [k,valid(k,value)?value:base[k]];

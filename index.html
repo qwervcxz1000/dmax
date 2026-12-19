@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ダイマックス火力計算(仮)</title>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/main.js?v=8"></script>
 <style>
 * { box-sizing:border-box }
 body { margin:0; color:#243e54; font:16px/1.5 "ＭＳ Ｐゴシック",sans-serif;
@@ -135,6 +135,13 @@ td::first-line { font-weight:bold }
   .level-row { grid-template-columns:minmax(0,1fr); gap:1px }
   .level-step { grid-template-columns:1fr 42px 1fr }
 }
+@media(min-width:768px) {
+  .portrait, .results { margin-left:8px }
+}
+@media(max-width:767px) {
+  .portrait { padding:0 0 0 4px }
+  .result-row [data-stat] { padding-right:0 }
+}
 </style>
 </head>
 <body>
@@ -180,8 +187,9 @@ td::first-line { font-weight:bold }
 <tr>
 <td>
 ・更新履歴<br />
-<div id="last-updated">最終更新日時　<time datetime="2026-12-19T06:56:00+09:00">2026年12月19日 06:56</time></div>
+<div id="last-updated">最終更新日時　<time datetime="2026-12-19T19:45:00+09:00">2026年12月19日 19:45</time></div>
 <div id="history-entries">
+ポケモンの表示位置を調整し、計算処理とCPMデータを統合<br />
 ギャラドスの防御種族値を修正（286→186）<br />
 アマージョ・エルフーン・ココロモリを追加、レパルダスを一覧から削除<br />
 レベルを0.5ずつ調整できるボタンを追加<br />
