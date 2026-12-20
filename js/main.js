@@ -340,11 +340,11 @@ function build(title,i) {
   panels.push(panel);
 }
 // 通常の強化範囲で、表示と同じ丸め後の火力指数を比較する。
-function firstAbove(slot, target) {
+function firstAtLeast(slot, target) {
   const pokemon = dex.get(slot.no);
   for (let level=1; level<=50; level+=0.5) {
     const cpm = levels.get(level);
-    if (cpm && calculate(pokemon, slot, cpm).a_index > target) return level.toFixed(1);
+    if (cpm && calculate(pokemon, slot, cpm).a_index >= target) return level.toFixed(1);
   }
   return '未達';
 }
@@ -374,7 +374,7 @@ function render() {
     const invalid = panel.querySelector('input:invalid');
     error.textContent = !invalid?'':invalid.name==='l'?'1～'+maxLevel+'を0.5刻みで入力':'個体値は0～'+ivLimit(p.no)+'の整数で入力';
     const r = results[i], base = results[0];
-    const threshold = i===0 || panels[0].querySelector('input:invalid') ? '—' : firstAbove(team[i],base.a_index);
+    const threshold = i===0 || panels[0].querySelector('input:invalid') ? '—' : firstAtLeast(team[i],base.a_index);
     const ratio = Math.round(r.a_index/base.a_index*10000)/100;
     function row(label,k,style='') {
       const diff = r[k]-base[k];
