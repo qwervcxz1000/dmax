@@ -204,8 +204,8 @@ function search(panel,i) {
       const button = document.createElement('button');
       button.append(picture(p,34),p.name);
       button.onclick = () => {
+        if (team[i].no !== p.no) team[i].move = defaultMove(p.no);
         team[i].no = p.no;
-        team[i].move = defaultMove(p.no);
         for (const key of ['a','b','h']) {
           team[i][key] = Math.min(team[i][key], ivLimit(p.no));
           panel.querySelector('[name='+key+']').value = team[i][key];
@@ -339,10 +339,10 @@ function build(title,i) {
   el('columns').append(panel);
   panels.push(panel);
 }
-// 通常の強化範囲で、表示と同じ丸め後の火力指数を比較する。
+// Lv55まで、表示と同じ丸め後の火力指数を比較する（CPM=1の特殊レベルは除外）。
 function firstAtLeast(slot, target) {
   const pokemon = dex.get(slot.no);
-  for (let level=1; level<=50; level+=0.5) {
+  for (let level=1; level<=55; level+=0.5) {
     const cpm = levels.get(level);
     if (cpm && calculate(pokemon, slot, cpm).a_index >= target) return level.toFixed(1);
   }
@@ -350,6 +350,7 @@ function firstAtLeast(slot, target) {
 }
 function render() {
   const results = team.map(s=>calculate(dex.get(s.no),s,levels.get(s.l)));
+  let baseValid = false;
   panels.forEach((panel,i)=>{
     const p = dex.get(team[i].no);
     const move = team[i].move;
@@ -372,19 +373,20 @@ function render() {
     }
     const error = panel.querySelector('.error');
     const invalid = panel.querySelector('input:invalid');
+    if (i===0) baseValid = !invalid;
     error.textContent = !invalid?'':invalid.name==='l'?'1～'+maxLevel+'を0.5刻みで入力':'個体値は0～'+ivLimit(p.no)+'の整数で入力';
     const r = results[i], base = results[0];
-    const threshold = i===0 || panels[0].querySelector('input:invalid') ? '—' : firstAtLeast(team[i],base.a_index);
-    const ratio = Math.round(r.a_index/base.a_index*10000)/100;
+    const threshold = i===0 || !baseValid ? '—' : firstAtLeast(team[i],base.a_index);
+    const ratio = baseValid ? Math.round(r.a_index/base.a_index*10000)/100 : null;
     function row(label,k,style='') {
-      const diff = r[k]-base[k];
+      const diff = baseValid ? r[k]-base[k] : 0;
       const tag = diff>0?'up':diff<0?'down':'';
       const marker = diff>0?'▲':diff<0?'▼':'';
       const value = ['a_w','b_w'].includes(k) ? r[k].toFixed(2) : r[k];
       return '<div class="result-row '+style+'"><span>'+label+'</span>'+
         '<span class="mark '+tag+'">'+marker+'</span>'+
         '<span data-stat="'+k+'" class="'+tag+'">'+value+'</span>'+
-        (k==='a_index'?'<small>('+ratio+'%)</small>':'')+'</div>';
+        (k==='a_index' && ratio!==null?'<small>('+ratio+'%)</small>':'')+'</div>';
     }
     panel.querySelector('.results').innerHTML = invalid?'':[
       row('攻撃','a_w'), row('防御','b_w'), row('HP','h_w'), row('CP','cp'),
@@ -410,14 +412,28 @@ function update() {
   say(write(current,team)?'':'このブラウザーでは入力内容を保存できません。');
   render();
 }
+function parseShared(hash) {
+  const rows = hash.slice(4).split('~').map(row=>row.split(','));
+  if (rows.length!==3 || rows.some(values=>values.length!==keys.length ||
+      values.slice(1).some(value=>!/^\d+(?:\.\d+)?$/.test(value)))) return null;
+  const data = rows.map(values=>Object.fromEntries(keys.map((k,j)=>[k,j?Number(values[j]):values[j]])));
+  return validTeam(data) ? data : null;
+}
 function shared() {
   if (!location.hash.startsWith('#v2=')) return;
-  const data = location.hash.slice(4).split('~').map(row=>{
-    const values = row.split(',');
-    return Object.fromEntries(keys.map((k,j)=>[k,j?Number(values[j]):values[j]]));
-  });
-  if (validTeam(data)) return data;
+  const data = parseShared(location.hash);
+  if (data) return data;
   say('共有条件を読み込めなかったため、保存済みの条件を表示します。');
+}
+function restoreSaved(previous) {
+  return defaults.map((base,i)=>{
+    const slot = previous?.[i];
+    if (!slot || !dex.has(slot.no)) return {...base};
+    return Object.fromEntries(keys.map(k=>{
+      const fallback = k==='move' ? defaultMove(slot.no) : base[k];
+      return [k,valid(k,slot[k],slot.no)?slot[k]:fallback];
+    }));
+  });
 }
 function actions() {
   el('swaps').querySelectorAll('[data-pair]').forEach(button=>button.onclick=()=>{
@@ -457,11 +473,7 @@ async function start() {
   function restore() {
     say('');
     const previous = read(current, defaults);
-    const saved = defaults.map((base,i)=>Object.fromEntries(keys.map(k=>{
-      const value = previous[i]?.[k];
-      const fallback = k==='move' && dex.has(previous[i]?.no) ? defaultMove(previous[i].no) : base[k];
-      return [k,valid(k,value,previous[i]?.no)?value:fallback];
-    })));
+    const saved = restoreSaved(previous);
     const link = shared();
     apply(link || saved);
     if (link) say('共有された条件を表示中です。変更するとこの端末に保存されます。');
