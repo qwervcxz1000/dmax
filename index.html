@@ -74,7 +74,7 @@ td::first-line { font-weight:bold }
 @media(max-width:991px) { main,.container { max-width:720px } }
 @media(max-width:767px) {
   main { width:calc(100% - 12px) }
-  nav svg,h2::before { display:none }
+  h2::before { display:none }
   nav { min-height:48px }
   h1 { font-size:17px }
   nav a { font-size:12px }
@@ -151,19 +151,20 @@ td::first-line { font-weight:bold }
 @media(min-width:768px) {
   .fields .level-row label { font-size:14px }
 }
+.weld-badge {
+  display:block; flex:none; box-sizing:border-box; width:36px; height:36px;
+  border-radius:50%; border:1px solid #243e54;
+  background:#b6ffff url("/favicon.ico?v=badge") center / 112% no-repeat;
+  box-shadow:inset 1px 1px 0 1px #ffffffbb,inset -2px -2px 0 #36667a66,1px 2px 0 #243e5440;
+}
+@media(max-width:767px){ nav .weld-badge{width:26px;height:26px} nav.container{gap:6px} nav a{white-space:nowrap} }
+@media(max-width:389px){ nav h1{font-size:clamp(12px,3.8vw,15px)} nav a{font-size:11px} }
 </style>
 </head>
 <body>
 <header class="fixed-top">
 		<nav class="container">
-			<svg width="40" height="35" viewBox="0 0 32 28" shape-rendering="crispEdges" aria-hidden="true">
-      <path fill="#243e54" d="M3 1h24v18h-9v2h11v6H1v-6h11v-2H3z"/>
-      <path fill="#c6c6b9" d="M4 2h22v16H4zM2 22h26v4H2zM13 19h4v2h-4z"/>
-      <path fill="#fffef8" d="M4 2h22v1H5v14H4zM2 22h26v1H2z"/>
-      <path fill="#243e54" d="M6 4h18v11H6zM17 24h8v1h-8z"/>
-      <path fill="#89f2c6" d="M9 6h2v1H9zM11 7h2v1h-2zM13 8h2v1h-2zM11 9h2v1h-2zM9 10h2v1H9zM15 11h5v1h-5z"/>
-      <path fill="#ce5821" d="M21 16h3v1h-3zM4 24h2v1H4z"/>
-    </svg>
+			<span class="weld-badge" aria-hidden="true"></span>
 			<h1>ダイマックス火力計算(仮)</h1>
 			<a href="/">Weld Laboへ戻る</a>
 		</nav>
