@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ダイマックス火力計算(仮)</title>
+<title>【ポケモンGO】ダイマックス火力計算ツール｜Weld Labo</title>
+<meta name="description" content="ポケモンGOのマックスバトル向けに、ダイマックス時の火力や耐久を最大3匹で比較。個体値やレベルを変えて、基準の火力を超えるレベルを調べたり、計算条件をURLで共有したりできます。">
+<link rel="canonical" href="https://tools.ranger0.com/dmax/">
+<link rel="preload" href="pokemon.json" as="fetch" crossorigin="anonymous">
 <script type="module" src="js/main.js?v=14"></script>
 <style>
 * { box-sizing:border-box }
@@ -68,6 +71,11 @@ table { width:100%; border-collapse:collapse; font-size:14px; overflow-wrap:anyw
 td { padding:10px; border-top:3px double #93b5c7 }
 td::first-line { font-weight:bold }
 #url { width:100% }
+/* Reserve the initial calculator footprint while pokemon.json loads. */
+.calculator { min-height:950px }
+@media(max-width:991px) { .calculator { min-height:968px } }
+@media(max-width:767px) { .calculator { min-height:1101px } }
+@media(max-width:359px) { .calculator { min-height:1139px } }
 #notice,.error { color:#923314 }
 [hidden] { display:none!important }
 @media(max-width:1199px) { main,.container { max-width:960px } }
@@ -154,7 +162,7 @@ td::first-line { font-weight:bold }
 .weld-badge {
   display:block; flex:none; box-sizing:border-box; width:36px; height:36px;
   border-radius:50%; border:1px solid #243e54;
-  background:#b6ffff url("/weld-logo.ico") center / 112% no-repeat;
+  background:#b6ffff url("data:image/png;base64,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") center / 112% no-repeat;
   box-shadow:inset 1px 1px 0 1px #ffffffbb,inset -2px -2px 0 #36667a66,1px 2px 0 #243e5440;
 }
 @media(max-width:767px){ nav .weld-badge{width:26px;height:26px} nav.container{gap:6px} nav a{white-space:nowrap} }
@@ -187,6 +195,7 @@ td::first-line { font-weight:bold }
        data-full-width-responsive="false"></ins>
   <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
 </aside>
+<div class="calculator">
 <div id="notice" role="status">ポケモン情報を読み込み中…</div>
 <div id="app" hidden>
 <div class="bar" id="swaps">入れ替え
@@ -196,6 +205,7 @@ td::first-line { font-weight:bold }
 <input id="url" readonly hidden aria-label="共有URL">
 <div id="columns"></div>
 <button id="reset">データリセット</button>
+</div>
 </div>
 <table class="table table-hover">
 <tbody>
