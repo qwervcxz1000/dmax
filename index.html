@@ -201,7 +201,11 @@ td::first-line { font-weight:bold }
 <div class="bar" id="swaps">入れ替え
 <button data-pair="01">基準 ⇄ 1</button><button data-pair="02">基準 ⇄ 2</button><button data-pair="12">1 ⇄ 2</button>
 <button id="share">共有URLをコピー</button>
+<button type="button" data-export="power">画像保存（火力指数まで）</button>
+<button type="button" data-export="full">画像保存（耐久込み）</button>
 </div>
+<div id="export-message" role="status"></div>
+<script type="module" src="js/export.js"></script>
 <input id="url" readonly hidden aria-label="共有URL">
 <div id="columns"></div>
 <button id="reset">データリセット</button>
