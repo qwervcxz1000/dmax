@@ -12,7 +12,7 @@ function snapshot(panel, full) {
       ratio: row.querySelector('small')?.textContent,
       key: stat.dataset.stat
     });
-    if (!full && stat.dataset.stat === 'a_index') break;
+    if (!full && stat.dataset.stat === 'threshold') break;
   }
   const face = panel.querySelector('.portrait');
   return {
