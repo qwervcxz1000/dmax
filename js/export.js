@@ -94,10 +94,18 @@ async function draw(cols) {
 
 const buttons = document.querySelectorAll('[data-export]');
 const message = document.getElementById('export-message');
+const target = document.createElement('select');
+target.add(new Option('3体すべて','all'));
+target.add(new Option('2体（基準＋1）','1'));
+target.add(new Option('2体（基準＋2）','2'));
+const label = document.createElement('label');
+label.append('保存対象 ',target);
+buttons[0].before(label);
 for (const button of buttons) button.onclick = async () => {
   const full = button.dataset.export==='full';
-  const panels = [...document.querySelectorAll('#columns section')];
-  if (panels.length!==3 || panels.some(p=>!p.querySelector('.power') || p.querySelector('input:invalid'))) {
+  const panels = [...document.querySelectorAll('#columns section')]
+    .filter((_,i)=>target.value==='all' || i===0 || i===Number(target.value));
+  if (panels.length!==(target.value==='all'?3:2) || panels.some(p=>!p.querySelector('.power') || p.querySelector('input:invalid'))) {
     message.textContent = '入力欄と計算結果をご確認ください。';
     return;
   }
